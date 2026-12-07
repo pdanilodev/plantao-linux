@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Plantão Linux — Mesa do plantonista</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:GeistMono;src:url(fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900}
+:root{
+  --canvas:#0B0C0E;--surface:#121418;--raised:#191C22;--term:#07080A;
+  --bsub:#1F232A;--bstr:#2E333C;
+  --t1:#E8EAED;--t2:#9AA1AC;--t3:#5F6672;
+  --amber:#F5A524;--red:#F2555A;--green:#3DD68C;--blue:#5EA8FF;--violet:#A78BFA;
+}
+@page{size:1440px 900px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--canvas);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:Geist,sans-serif;color:var(--t1);font-size:13px;-webkit-font-smoothing:antialiased}
+.mono{font-family:GeistMono,monospace}
+.page{width:1440px;height:900px;overflow:hidden;position:relative;page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.muted{color:var(--t2)}.dim{color:var(--t3)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.p-red{color:var(--red);background:rgba(242,85,90,.14)}
+.p-amber{color:var(--amber);background:rgba(245,165,36,.14)}
+.p-blue{color:var(--blue);background:rgba(94,168,255,.14)}
+.p-green{color:var(--green);background:rgba(61,214,140,.14)}
+.p-violet{color:var(--violet);background:rgba(167,139,250,.14)}
+.n{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;font:600 10px GeistMono,monospace;color:var(--canvas);background:var(--amber);flex:none}
+h3{font-size:14px;font-weight:600;letter-spacing:-.01em}
+
+/* TOP */
+.top{height:56px;padding:0 20px;gap:20px;background:var(--surface);border-bottom:1px solid var(--bsub)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--amber);display:grid;place-items:center;color:var(--canvas);font:600 12px GeistMono}
+.brand{gap:10px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.brand span{font-family:GeistMono;font-weight:500;color:var(--t3)}
+.vr{width:1px;height:20px;background:var(--bstr)}
+.shift{gap:8px;padding:6px 12px;border-radius:8px;background:var(--raised);border:1px solid var(--bsub);font-size:12px}
+.shift i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px rgba(242,85,90,.18)}
+.xpbar{width:210px;height:4px;border-radius:2px;background:var(--bstr);margin-top:5px}
+.xpbar b{display:block;width:68%;height:100%;border-radius:2px;background:var(--amber)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600}
+
+/* BODY */
+.body{height:844px;display:flex}
+.left{width:320px;background:var(--surface);border-right:1px solid var(--bsub)}
+.right{width:400px;background:var(--surface);border-left:1px solid var(--bsub)}
+.center{flex:1;padding:16px;gap:12px;min-width:0}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--canvas);border:1px solid var(--bsub)}
+.seg div{flex:1;text-align:center;padding:5px 0;border-radius:6px;font-size:12px;color:var(--t2)}
+.seg div.on{background:var(--raised);color:var(--t1);font-weight:500}
+.seg em{font:normal 11px GeistMono;color:var(--t3);margin-left:5px}
+
+.card{padding:12px 14px;border-radius:10px;background:var(--raised);border:1px solid var(--bsub);display:flex;flex-direction:column;gap:7px}
+.card.sel{border:1.5px solid var(--amber);background:linear-gradient(rgba(245,165,36,.07),rgba(245,165,36,.03)),var(--raised);box-shadow:0 0 0 4px rgba(245,165,36,.07)}
+.card .t{font-size:13px;font-weight:500;line-height:18px}
+.card .h{font:11px GeistMono;color:var(--t3)}
+.sla{gap:4px;font:500 11px GeistMono;color:var(--t2)}
+
+.chat{border-top:1px solid var(--bsub);padding:14px 16px 16px;gap:10px}
+.b{max-width:236px;padding:8px 11px;border-radius:10px;font-size:12px;line-height:17px;background:var(--raised);border:1px solid var(--bsub)}
+.b small{display:block;font:10px GeistMono;color:var(--t3);margin-top:3px}
+.b.me{align-self:flex-end;background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.22)}
+.input{gap:8px;padding:6px 6px 6px 12px;border-radius:8px;background:var(--canvas);border:1px solid var(--bstr);font-size:12px;color:var(--t3)}
+.send{width:26px;height:26px;border-radius:6px;background:var(--amber);display:grid;place-items:center}
+
+/* center */
+.panel{background:var(--surface);border:1px solid var(--bsub);border-radius:12px}
+.chip{font:11px GeistMono;color:var(--t2);padding:3px 8px;border-radius:6px;border:1px solid var(--bstr)}
+.btn{padding:7px 12px;border-radius:7px;font-size:12px;font-weight:500;background:var(--raised);border:1px solid var(--bstr);white-space:nowrap}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:var(--canvas);font-weight:600}
+.track{height:6px;border-radius:3px;background:var(--bsub);overflow:hidden}
+.track b{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:3px}
+
+.term{flex:1;min-height:0;background:var(--term);border:1px solid var(--bstr);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tabs{height:38px;padding:0 12px 0 8px;gap:2px;background:var(--surface);border-bottom:1px solid var(--bsub)}
+.tab{gap:7px;padding:6px 10px;border-radius:6px;font:12px GeistMono;color:var(--t2)}
+.tab.on{background:var(--term);color:var(--t1)}
+.tab i{width:6px;height:6px;border-radius:50%;background:var(--t3)}
+.tab.on i{background:var(--green)}
+.tab em{font-style:normal;font-size:11px;color:var(--t3)}
+.out{flex:1;padding:16px 20px;font:12.5px/20px GeistMono;color:var(--t2);white-space:pre;display:flex;flex-direction:column}
+.ps{color:var(--green)}.cmd{color:var(--t1);font-weight:500}
+.r{color:var(--red);font-weight:500}.a{color:var(--amber);font-weight:500}.bl{color:var(--blue)}.d{color:var(--t3)}
+.caret{display:inline-block;width:8px;height:16px;background:var(--amber);vertical-align:-3px}
+.mentor{margin-top:auto;white-space:normal;font-family:Geist;gap:12px;padding:12px 14px;border-radius:10px;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.32)}
+.mentor .btn{background:transparent;border-color:rgba(167,139,250,.5);color:var(--violet);font-size:11px}
+
+.check{padding:12px 16px;gap:20px}
+.ck{gap:7px;font-size:12px;white-space:nowrap}
+
+/* right */
+.diag{padding:14px;border-radius:12px;background:var(--canvas);border:1px solid var(--bsub);gap:10px}
+.layer{display:flex;gap:10px;align-items:center}
+.layer .lab{width:70px;flex:none}
+.layer .lab small{display:block;font:500 9.5px GeistMono;letter-spacing:.06em;color:var(--t3)}
+.layer .lab b{font:500 11.5px GeistMono}
+.bar{display:flex;gap:2px;height:20px}
+.sg{border-radius:4px;font:500 10px GeistMono;color:var(--canvas);padding-left:6px;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.ghost{background:transparent;border:1px dashed}
+.cap{gap:6px;margin-top:4px;font:10.5px GeistMono;color:var(--t2)}
+.cap .pill{font-size:10px;padding:1px 6px}
+.layer.changed .lab b{color:var(--green)}
+.next{gap:10px;padding:10px 12px;border-radius:10px;background:rgba(245,165,36,.07);border:1px solid rgba(245,165,36,.32)}
+.metric{gap:12px;padding:9px 12px;border-radius:10px;background:var(--raised);border:1px solid var(--bsub)}
+.metric .v{font:500 18px GeistMono}
+.alert{gap:10px;padding:10px 12px;border-radius:10px;background:rgba(242,85,90,.08);border:1px solid rgba(242,85,90,.32);font-size:12px;line-height:17px}
+
+/* page 2 */
+.p2{padding:56px 64px;display:flex;flex-direction:column;justify-content:center;gap:32px;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(245,165,36,.08),transparent 60%),var(--canvas)}
+.kicker{font:500 11px GeistMono;letter-spacing:.12em;color:var(--amber);text-transform:uppercase}
+.p2 h1{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.p2 .lead{font-size:15px;line-height:23px;color:var(--t2);max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.note{padding:18px;border-radius:12px;background:var(--surface);border:1px solid var(--bsub);display:flex;flex-direction:column;gap:8px}
+.note h4{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.note p{font-size:12.5px;line-height:19px;color:var(--t2)}
+.note .tag{font:11px GeistMono;color:var(--t3);margin-top:auto;padding-top:6px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.principle{padding:16px 18px;border-radius:12px;border:1px dashed var(--bstr)}
+.principle b{display:block;font-size:13px;margin-bottom:4px}
+.principle span{font-size:12px;line-height:18px;color:var(--t2)}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <header class="top row">
+    <div class="brand row"><div class="logo">&gt;_</div>plantão<span>.linux</span></div>
+    <div class="vr"></div>
+    <div class="row" style="gap:8px">
+      <span class="muted">Acme Cloud</span><span class="dim">/</span><span style="font-weight:500">Turno noturno</span>
+      <span class="pill p-violet">Capítulo 3 · O disco que não cresce</span>
+    </div>
+    <div class="grow"></div>
+    <div class="shift row"><i></i><span class="muted">Em plantão</span><span class="mono" style="font-weight:500">02:14:37</span></div>
+    <div class="col">
+      <div class="row" style="gap:6px;font-size:12px"><b style="font-weight:600">Nível 7</b><span class="muted">Sysadmin Júnior II</span><span class="mono dim" style="font-size:11px">680/1000 XP</span></div>
+      <div class="xpbar"><b></b></div>
+    </div>
+    <div class="av p-blue">PD</div>
+  </header>
+
+  <div class="body">
+    <!-- LEFT -->
+    <aside class="left col">
+      <div class="col" style="padding:16px 16px 12px;gap:12px">
+        <div class="row" style="gap:8px"><span class="n">1</span><h3>Fila de chamados</h3><div class="grow"></div><span class="pill p-amber"><i></i>2 novos</span></div>
+        <div class="seg"><div class="on">Abertos<em>4</em></div><div>Meus<em>1</em></div><div>Resolvidos<em>12</em></div></div>
+      </div>
+      <div class="col" style="padding:0 16px;gap:8px">
+        <div class="card sel">
+          <div class="row" style="gap:8px"><span class="pill p-red">P1</span><span class="mono dim" style="font-size:11px">#1042</span><div class="grow"></div><span class="sla row" style="color:var(--red)">◷ 12:40</span></div>
+          <div class="t">Aumentaram o disco, mas o df não mudou</div>
+          <div class="h">srv-db-02 · Rocky Linux 9</div>
+        </div>
+        <div class="card">
+          <div class="row" style="gap:8px"><span class="pill p-amber">P2</span><span class="mono dim" style="font-size:11px">#1043</span><div class="grow"></div><span class="sla row">◷ 38:10</span></div>
+          <div class="t">/var/log enchendo no servidor web</div>
+          <div class="h">web-01 · Debian 12</div>
+        </div>
+        <div class="card">
+          <div class="row" style="gap:8px"><span class="pill p-blue">P3</span><span class="mono dim" style="font-size:11px">#1044</span><div class="grow"></div><span class="sla row">◷ 1:52:00</span></div>
+          <div class="t">Usuário joao não consegue entrar por SSH</div>
+          <div class="h">bastion · Ubuntu 24.04</div>
+        </div>
+        <div class="card">
+          <div class="row" style="gap:8px"><span class="pill p-blue">P3</span><span class="mono dim" style="font-size:11px">#1045</span><div class="grow"></div><span class="sla row">◷ 2:30:00</span></div>
+          <div class="t">Criar 2 GB de swap no app-03</div>
+          <div class="h">app-03 · Alpine 3.20</div>
+        </div>
+      </div>
+      <div class="grow"></div>
+      <div class="chat col">
+        <div class="row" style="gap:10px">
+          <span class="n">2</span>
+          <div class="av p-violet" style="width:28px;height:28px;font-size:10px">MC</div>
+          <div class="col"><span style="font-weight:500">Marina Costa</span><span class="dim" style="font-size:11px">Financeiro · abriu o #1042</span></div>
+          <div class="grow"></div><span class="pill p-violet">digitando…</span>
+        </div>
+        <div class="b">O sistema de relatórios parou de salvar arquivo. Ninguém mexeu em nada, juro!<small>21:42</small></div>
+        <div class="b me">Oi Marina, já estou olhando o servidor. Te aviso em instantes.<small>21:44</small></div>
+        <div class="b">Ah, a TI aumentou o disco ontem. Isso ajuda?<small>21:45</small></div>
+        <div class="input row"><span class="grow">Responder a Marina…</span><div class="send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#0B0C0E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="center col">
+      <div class="panel col" style="padding:16px 18px;gap:12px">
+        <div class="row" style="gap:8px;white-space:nowrap"><span class="n">3</span><span class="pill p-red"><i></i>P1 · Crítico</span><span class="mono dim" style="font-size:12px">#1042</span><span class="dim" style="font-size:12px">· aberto há 18 min por Marina</span><div class="grow"></div><span class="btn">Escalar</span><span class="btn">Pedir dica</span><span class="btn pri">Verificar solução</span></div>
+        <div style="font-size:20px;font-weight:600;letter-spacing:-.015em;white-space:nowrap">Aumentaram o disco, mas o df não mudou</div>
+        <div class="row" style="gap:6px;white-space:nowrap"><span class="chip">srv-db-02</span><span class="chip">Rocky Linux 9</span><span class="chip">LVM</span><span class="chip">xfs</span><span class="chip" style="color:var(--red);border-color:rgba(242,85,90,.4)">/data 95%</span></div>
+        <div class="row" style="gap:12px">
+          <span class="mono dim" style="font-size:11px;font-weight:500">SLA</span>
+          <div class="track grow"><b></b></div>
+          <span class="mono" style="font-size:12px;font-weight:500;color:var(--red)">12:40 restantes</span>
+          <span class="dim" style="font-size:11px">vira P0 em 15 min</span>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="tabs row">
+          <div class="tab on row"><i></i>root@srv-db-02<em>rocky 9</em></div>
+          <div class="tab row"><i></i>marina@desktop<em>ubuntu</em></div>
+          <span class="mono dim" style="padding:0 8px;font-size:14px">+</span>
+          <div class="grow"></div>
+          <span class="n" style="margin-right:8px">4</span>
+          <span class="pill p-green"><i></i>Linux real, direto no navegador</span>
+        </div>
+<div class="out"><div><span class="ps">[root@srv-db-02 ~]# </span><span class="cmd">df -h /data</span>
+<span class="d">Filesystem                    Size  Used Avail Use% Mounted on</span>
+/dev/mapper/vg_data-lv_data    20G   19G  1.0G <span class="r">95%</span> /data
+
+<span class="ps">[root@srv-db-02 ~]# </span><span class="cmd">lsblk /dev/sdb</span>
+<span class="d">NAME                  SIZE TYPE MOUNTPOINT</span>
+sdb                    <span class="a">40G</span> disk
+└─sdb1                 20G part
+  └─vg_data-lv_data    20G lvm  /data
+
+<span class="ps">[root@srv-db-02 ~]# </span><span class="cmd">growpart /dev/sdb 1</span>
+<span class="bl">CHANGED: partition=1 start=2048 old: size=41940992 new: size=83884032</span>
+<span class="ps">[root@srv-db-02 ~]# </span><span class="cmd">pvresize /dev/sdb1</span>
+<span class="bl">  Physical volume "/dev/sdb1" changed</span>
+<span class="d">  1 physical volume(s) resized or updated / 0 physical volume(s) not resized</span>
+<span class="ps">[root@srv-db-02 ~]# </span><span class="cmd">lvextend -l +100%FREE </span><span class="caret"></span></div>
+<div class="mentor row">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex:none"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3Z" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="col grow" style="gap:2px"><span style="font-size:12px;font-weight:600;color:var(--violet)">Mentor</span><span style="font-size:12px;line-height:17px;color:var(--t2)">A partição e o PV já cresceram. Faltam o volume lógico e o sistema de arquivos. Atenção: o /data é xfs.</span></div>
+  <span class="btn">Dica completa · −10 XP</span>
+</div></div>
+      </div>
+
+      <div class="panel check row">
+        <span class="n">5</span>
+        <div class="col"><span style="font-size:12px;font-weight:600;white-space:nowrap">Verificação</span><span class="mono dim" style="font-size:11px;white-space:nowrap">2 de 4 ok</span></div>
+        <div class="vr" style="height:28px;background:var(--bsub)"></div>
+        <span class="ck row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#3DD68C" fill-opacity=".16"/><path d="m8 12.5 2.5 2.5L16 9.5" stroke="#3DD68C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partição</span>
+        <span class="ck row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#3DD68C" fill-opacity=".16"/><path d="m8 12.5 2.5 2.5L16 9.5" stroke="#3DD68C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>PV</span>
+        <span class="ck row muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#5F6672" stroke-width="1.8" stroke-dasharray="3 3"/></svg>LV</span>
+        <span class="ck row muted"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#5F6672" stroke-width="1.8" stroke-dasharray="3 3"/></svg>/data com &gt; 20% livre</span>
+      </div>
+    </main>
+
+    <!-- RIGHT -->
+    <aside class="right col">
+      <div class="col" style="padding:16px;gap:14px">
+        <div class="row" style="gap:8px"><span class="n">6</span><h3>Raio-X <span class="dim" style="font-weight:400">do sistema</span></h3><div class="grow"></div><span class="pill p-green"><i></i>ao vivo</span></div>
+        <div class="seg"><div class="on">Disco</div><div>Processos</div><div>Rede</div><div>Permissões</div></div>
+        <div class="diag col">
+          <div class="layer changed"><div class="lab"><small>DISCO</small><b>sdb</b></div><div class="grow"><div class="bar"><div class="sg" style="width:100%;background:var(--blue)">40G</div></div><div class="cap row">disco virtual · hipervisor<span class="pill p-green">+20G</span></div></div></div>
+          <div class="layer changed"><div class="lab"><small>PARTIÇÃO</small><b>sdb1</b></div><div class="grow"><div class="bar"><div class="sg" style="width:100%;background:rgba(94,168,255,.75)">40G</div></div><div class="cap row">growpart ✓<span class="pill p-green">mudou agora</span></div></div></div>
+          <div class="layer changed"><div class="lab"><small>PV</small><b>sdb1</b></div><div class="grow"><div class="bar"><div class="sg" style="width:100%;background:rgba(167,139,250,.8)">40G</div></div><div class="cap row">pvresize ✓<span class="pill p-green">mudou agora</span></div></div></div>
+          <div class="layer"><div class="lab"><small>VG</small><b>vg_data</b></div><div class="grow"><div class="bar"><div class="sg" style="width:50%;background:rgba(167,139,250,.8)">20G em uso</div><div class="sg ghost" style="width:50%;color:var(--green);border-color:rgba(61,214,140,.7);background:rgba(61,214,140,.06)">20G livres</div></div><div class="cap row">espaço livre esperando o LV</div></div></div>
+          <div class="layer"><div class="lab"><small>LV</small><b>lv_data</b></div><div class="grow"><div class="bar"><div class="sg" style="width:50%;background:var(--amber)">20G</div><div class="sg ghost" style="width:50%;color:var(--amber);border-color:rgba(245,165,36,.7);background:rgba(245,165,36,.06)">→ 40G?</div></div><div class="cap row">ainda não estendido</div></div></div>
+          <div class="layer"><div class="lab"><small>FS</small><b>xfs /data</b></div><div class="grow"><div class="bar"><div class="sg" style="width:47.5%;background:var(--red)">19G usados</div><div class="sg" style="width:2.5%;padding:0;background:rgba(242,85,90,.3)"></div><div class="sg ghost" style="width:50%;border-color:var(--bstr)"></div></div><div class="cap row">95% cheio · +0,4%/min<span class="pill p-red">crítico</span></div></div></div>
+        </div>
+        <div class="next row">
+          <div class="col grow" style="gap:3px"><span class="mono" style="font-size:9.5px;font-weight:500;letter-spacing:.06em;color:var(--amber)">PRÓXIMA CAMADA</span><span style="font-size:12px;line-height:17px;color:var(--t2)">O VG tem 20G livres. Leve esse espaço até o LV e depois até o xfs.</span></div>
+        </div>
+      </div>
+      <div class="col grow" style="padding:14px 16px 16px;gap:9px;border-top:1px solid var(--bsub)">
+        <div class="row" style="gap:8px"><span class="n">7</span><h3>Monitoramento</h3><span class="dim" style="font-size:12px">srv-db-02 · últimos 30 min</span></div>
+        <div class="metric row"><div class="col grow" style="gap:1px"><span class="muted" style="font-size:12px">Disco /data</span><div class="row" style="gap:6px;align-items:baseline"><span class="v" style="color:var(--red)">95%</span><span class="dim" style="font-size:11px">+0,4%/min</span></div></div>
+          <svg width="120" height="28"><path d="M0 7.9 L10.9 7.4 L21.8 6.4 L32.7 5.9 L43.6 5.4 L54.5 4.4 L65.5 3.9 L76.4 2.9 L87.3 2.4 L98.2 1.5 L109.1 0.5 L120 -0.5 L120 28 L0 28Z" transform="translate(0 2) scale(1 .9)" fill="#F2555A" fill-opacity=".12"/><path d="M0 26 L10.9 25 L21.8 23 L32.7 22 L43.6 21 L54.5 19 L65.5 18 L76.4 16 L87.3 15 L98.2 13 L109.1 10 L120 6" stroke="#F2555A" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg></div>
+        <div class="metric row"><div class="col grow" style="gap:1px"><span class="muted" style="font-size:12px">Memória RAM</span><div class="row" style="gap:6px;align-items:baseline"><span class="v">71%</span><span class="dim" style="font-size:11px">11,4 de 16 GB</span></div></div>
+          <svg width="120" height="28"><path d="M0 17 L10.9 15 L21.8 16 L32.7 13 L43.6 12 L54.5 12.5 L65.5 11 L76.4 12 L87.3 11.5 L98.2 10.5 L109.1 12 L120 11.5 L120 28 L0 28Z" fill="#5EA8FF" fill-opacity=".12"/><path d="M0 17 L10.9 15 L21.8 16 L32.7 13 L43.6 12 L54.5 12.5 L65.5 11 L76.4 12 L87.3 11.5 L98.2 10.5 L109.1 12 L120 11.5" stroke="#5EA8FF" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg></div>
+        <div class="metric row"><div class="col grow" style="gap:1px"><span class="muted" style="font-size:12px">CPU</span><div class="row" style="gap:6px;align-items:baseline"><span class="v">34%</span><span class="dim" style="font-size:11px">iowait 12%</span></div></div>
+          <svg width="120" height="28"><path d="M0 22 L10.9 21 L21.8 19 L32.7 21.5 L43.6 17 L54.5 18 L65.5 15 L76.4 12 L87.3 16 L98.2 13.5 L109.1 17.5 L120 16 L120 28 L0 28Z" fill="#A78BFA" fill-opacity=".12"/><path d="M0 22 L10.9 21 L21.8 19 L32.7 21.5 L43.6 17 L54.5 18 L65.5 15 L76.4 12 L87.3 16 L98.2 13.5 L109.1 17.5 L120 16" stroke="#A78BFA" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg></div>
+        <div class="alert row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="flex:none"><path d="M12 3 2 20h20L12 3Z" stroke="#F2555A" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="#F2555A" stroke-width="2" stroke-linecap="round"/></svg><span>Previsão: /data cheio em ~12 min. O banco vai parar de gravar.</span></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page p2">
+  <div class="col" style="gap:14px">
+    <span class="kicker">Plantão Linux · rascunho de produto · v0.1</span>
+    <h1>Anatomia da mesa do plantonista</h1>
+    <p class="lead">Um simulador aberto e gratuito em que a pessoa aprende Linux do básico ao avançado trabalhando como sysadmin de uma empresa fictícia. Sem videoaula: chamados reais, num Linux real, com um painel que mostra o que cada comando faz por dentro.</p>
+  </div>
+  <div class="grid">
+    <div class="note"><h4><span class="n">1</span>Fila de chamados</h4><p>Os tickets chegam ao longo do turno, com prioridade e prazo correndo. A dificuldade sobe com o seu nível: de "criar usuário" até "servidor lento sem causa aparente".</p><span class="tag">progressão · narrativa</span></div>
+    <div class="note"><h4><span class="n">2</span>Chat com o usuário</h4><p>Personagens que respondem, se confundem e às vezes informam errado. Treina a parte que nenhum curso ensina: investigar e se comunicar com quem não é técnico.</p><span class="tag">soft skills · investigação</span></div>
+    <div class="note"><h4><span class="n">3</span>Chamado e SLA</h4><p>Contexto do servidor (distro, LVM, sistema de arquivos) e um prazo que pressiona. Se demorar, o incidente piora: P1 vira P0 e o gerente entra no chat.</p><span class="tag">incidentes que evoluem</span></div>
+    <div class="note"><h4><span class="n">4</span>Terminal real</h4><p>Um Linux de verdade rodando no navegador por emulação (como v86 ou WebVM), sem servidor e sem instalar nada. Cada aba é uma máquina de uma distro diferente.</p><span class="tag">rocky · debian · ubuntu · alpine · arch</span></div>
+    <div class="note"><h4><span class="n">5</span>Verificação automática</h4><p>Critérios checados no próprio sistema, não por múltipla escolha. Qualquer caminho correto vale, e o replay compara a sua solução com as da comunidade.</p><span class="tag">checker · replay</span></div>
+    <div class="note"><h4><span class="n">6</span>Raio-X do sistema</h4><p>O diferencial. Desenha ao vivo o efeito de cada comando: camadas de disco, árvore de processos, conexões de rede, permissões. Liga o comando ao que ele muda.</p><span class="tag">disco · processos · rede · permissões</span></div>
+    <div class="note"><h4><span class="n">7</span>Monitoramento</h4><p>Gráficos do servidor simulado que reagem ao que você faz: o disco enche, a memória sobe, o iowait dispara. É o primeiro contato com a observabilidade.</p><span class="tag">métricas · alertas</span></div>
+    <div class="note"><h4><span class="n" style="background:var(--violet)">+</span>Mentor</h4><p>Dicas progressivas que custam XP: primeiro um empurrão, depois o conceito, por último o comando. Ensina o raciocínio antes da resposta.</p><span class="tag">dicas em camadas</span></div>
+  </div>
+  <div class="strip">
+    <div class="principle"><b>Aberto de ponta a ponta</b><span>Cada chamado é um arquivo simples: cenário, quebra e verificação. Quem chega ao nível avançado passa a escrever chamados para os outros.</span></div>
+    <div class="principle"><b>Várias distros desde o início</b><span>O mesmo problema em famílias diferentes. A amplitude do Linux vira conteúdo, e não obstáculo.</span></div>
+    <div class="principle"><b>Português primeiro</b><span>Pensado para a comunidade brasileira, com tradução depois. Gratuito para sempre e funcionando offline.</span></div>
+  </div>
+</section>
+
+</body>
+</html>

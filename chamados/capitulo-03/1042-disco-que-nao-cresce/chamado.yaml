@@ -1,0 +1,46 @@
+id: 1042
+titulo: Aumentaram o disco, mas o df não mudou
+capitulo: 3
+prioridade: P1
+sla_minutos: 30
+nivel_minimo: 6
+habilidades: [armazenamento, lvm, xfs, particoes]
+
+maquinas:
+  - nome: srv-db-02
+    distro: rocky-9
+    tipo: vm
+    discos:
+      - nome: sdb
+        tamanho: 40G
+
+usuario:
+  nome: Marina Costa
+  setor: Financeiro
+  mensagens:
+    - "O sistema de relatórios parou de salvar arquivo. Ninguém mexeu em nada, juro!"
+    - quando: depois_de_5_min
+      texto: "Ah, a TI aumentou o disco ontem. Isso ajuda?"
+
+contexto: |
+  O disco de dados do servidor de banco (sdb) foi aumentado de 20G para 40G
+  no hipervisor, mas o /data continua com 20G e está 95% cheio.
+
+dicas:
+  - custo: 0
+    texto: "Compare o tamanho do disco no lsblk com o tamanho do /data no df."
+  - custo: 10
+    texto: "O espaço novo precisa atravessar cada camada: partição, PV, LV e sistema de arquivos."
+  - custo: 25
+    texto: "growpart, pvresize, lvextend e xfs_growfs. O xfs só cresce, nunca diminui."
+
+piora:
+  - aos_minutos: 15
+    prioridade: P0
+    mensagem: "O gerente entrou no chat: o fechamento do mês depende desse relatório."
+
+aprendizado:
+  - Um disco é uma pilha de camadas, e cada uma precisa ser expandida.
+  - growpart (pacote cloud-utils-growpart) expande a partição sem perder dados.
+  - "lvextend -r estende o LV e o sistema de arquivos de uma vez."
+  - O xfs só cresce; ext4 cresce com resize2fs.

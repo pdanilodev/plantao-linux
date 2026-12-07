@@ -1,0 +1,22 @@
+id: 1014
+titulo: Arrume o aviso de manutenção
+nivel: 1
+prioridade: P3
+sla_minutos: 30
+xp: 70
+habilidades: [nano, vim]
+servidor: garagem-01
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Ana Lima
+  setor: Atendimento
+  mensagens:
+    - texto: "O aviso do site diz que a manutenção é dia 10 de dezembro, mas mudou para 14 de dezembro. O arquivo é /var/www/html/manutencao.html."
+criterios:
+  - O aviso diz 14 de dezembro
+  - Não sobrou nenhum 10 de dezembro
+  - O resto da página continua igual
+dicas:
+  - { custo: 0, texto: "Abra o arquivo num editor de texto do terminal." }
+  - { custo: 10, texto: "No nano, Ctrl+O salva e Ctrl+X sai. No vim, i edita, Esc para e :wq salva e sai." }
+  - { custo: 25, texto: "nano /var/www/html/manutencao.html, troque 10 por 14, salve com Ctrl+O e saia com Ctrl+X." }

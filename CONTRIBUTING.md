@@ -1,18 +1,27 @@
 # Como contribuir
 
-Obrigado por querer ajudar! O projeto está na **fase de ideação**, então as contribuições mais valiosas agora são:
+Obrigado por querer ajudar! O guia completo está na [documentação](docs/plantao-linux-documentacao.pdf), nos capítulos 10 (guia de autor) e 11 (como contribuir).
 
-1. **Ideias de chamados.** Abra uma issue contando um problema real que você resolveu: o que aconteceu, em qual distro e como descobriu a causa.
-2. **Chamados prontos.** Siga o [formato de chamado](docs/formato-de-chamado.md) e o exemplo [#1042](chamados/capitulo-03/1042-disco-que-nao-cresce).
-3. **Design.** Sugestões para o raio-X, a fila e o mapa de progresso. Os arquivos estão em [`docs/design`](docs/design).
+## Formas de ajudar
 
-## Regras para chamados
+1. **Contar um problema real.** Abra uma issue com um problema que você resolveu: o sintoma, a distro e como achou a causa.
+2. **Escrever um chamado.** Siga o [formato de chamado](docs/formato-de-chamado.md) e use os chamados do nível 1 como exemplo.
+3. **Construir o projeto.** Interface, raio-X, imagens do v86 e testes.
 
-- `quebrar.sh` precisa ser **idempotente** e só pode rodar dentro da máquina do laboratório.
-- `verificar.sh` confere o **estado do sistema**, nunca os comandos digitados.
-- Não preserve dados só por sorte: se o chamado mexe em disco, verifique que os dados continuam lá.
-- Escreva em português claro, sem jargão desnecessário. As dicas vão do empurrão até o comando.
+## Antes de abrir um pull request
 
-## Commits
+```bash
+cd app
+npm ci
+npm run validar-chamados   # o formato dos chamados
+npm test                   # lógica do jogo e cenários de demonstração
+npm run build              # o site compila
+```
 
-Mensagens curtas em português, no imperativo: `adiciona chamado 1043 sobre /var/log`.
+Para um chamado novo, rode também o `quebrar.sh` numa máquina descartável e confirme que o `verificar.sh` falha antes e passa depois da solução.
+
+## Combinados
+
+- Commits curtos, em português, no imperativo: `adiciona chamado 1043 sobre /var/log`.
+- Linguagem simples e respeitosa. Ninguém nasce sabendo Linux.
+- `quebrar.sh` idempotente e só na máquina do laboratório; `verificar.sh` olha o estado do sistema.

@@ -5,9 +5,11 @@
 **Aprenda Linux do básico ao avançado trabalhando de plantão.**
 Chamados reais, num Linux real, com um raio-X do que cada comando faz por dentro.
 
-![Mesa do plantonista](docs/design/mesa-do-plantonista.png)
+![A mesa do plantonista no design Mapa Vivo](docs/design/app-mapa-vivo.png)
 
-`status: ideação` · `licença: MIT` · `feito em português 🇧🇷`
+`fase: interface jogável em modo demonstração` · `licença: MIT` · `feito em português`
+
+[Documentação completa (PDF)](docs/plantao-linux-documentacao.pdf) · [Formato de chamado](docs/formato-de-chamado.md) · [Roteiro](ROADMAP.md) · [Como contribuir](CONTRIBUTING.md)
 
 </div>
 
@@ -15,90 +17,69 @@ Chamados reais, num Linux real, com um raio-X do que cada comando faz por dentro
 
 ## O que é
 
-O **plantão.linux** é um simulador aberto e gratuito. Você vira sysadmin de uma empresa fictícia e os chamados chegam numa fila, como acontece no trabalho de verdade:
+O **plantão.linux** é um simulador aberto e gratuito. Você vira a pessoa de TI da **Acme Cloud**, uma empresa fictícia que cresce de 1 para 40 servidores. Os chamados aparecem no mapa da empresa, você abre o servidor, resolve no terminal e o sistema verifica se ficou certo.
 
-- "O usuário joao não consegue entrar por SSH"
-- "/var/log enchendo no servidor web"
-- "Aumentaram o disco, mas o df não mudou"
-- "O servidor está lento e ninguém sabe por quê"
+Não tem videoaula, múltipla escolha nem conta para criar.
 
-Cada chamado abre uma máquina Linux de verdade, numa distro diferente. Você resolve no terminal, e um verificador automático confere no próprio sistema se ficou certo.
+- **Uma história em 12 níveis**, de "onde está o relatório?" até o grande incidente das 3 da manhã.
+- **Várias distros de propósito:** Debian, Rocky, Alpine e outras.
+- **Raio-X:** um painel que desenha o que cada comando muda por dentro do sistema.
+- **Mentor em camadas:** empurrão, conceito e comando, cada um custando XP.
+- **Sem servidor e sem conta:** roda no navegador, e o progresso fica salvo nele, exportável em arquivo ou código.
 
-Não tem videoaula, não tem múltipla escolha e não tem terminal falso.
+## Rodar no seu computador
 
-## Por que é diferente
-
-| O que existe hoje | O que o plantão.linux faz |
-|---|---|
-| Cursos e vídeos: você assiste | Você **pratica** num sistema real desde o primeiro minuto |
-| Desafios soltos, sem contexto | Uma **história**: a empresa cresce e os problemas evoluem |
-| Quase sempre uma única distro | **Várias distros** de propósito (Rocky, Debian, Ubuntu, Alpine, Arch) |
-| Terminal como caixa-preta | Um **raio-X** que desenha ao vivo o efeito de cada comando |
-| Conteúdo quase todo em inglês | **Português primeiro** |
-| Dependem de um serviço online | **Gratuito e offline**: o Linux roda no próprio navegador |
-
-## A mesa do plantonista
-
-| # | Parte | Para que serve |
-|---|---|---|
-| 1 | **Fila de chamados** | Tickets com prioridade e prazo (SLA). A dificuldade acompanha o seu nível. |
-| 2 | **Chat com o usuário** | Personagens que respondem e às vezes informam errado. Treina investigação e comunicação. |
-| 3 | **Chamado e SLA** | Contexto do servidor e um prazo que pressiona. Se você demorar, o incidente piora. |
-| 4 | **Terminal real** | Linux emulado no navegador (v86, WebVM), uma aba por máquina. |
-| 5 | **Verificação automática** | Critérios checados no sistema. Qualquer caminho correto vale. |
-| 6 | **Raio-X** | Camadas de disco, árvore de processos, rede e permissões mudando conforme você digita. |
-| 7 | **Monitoramento** | Gráficos que reagem ao que você faz: o disco enche, o iowait dispara. |
-| + | **Mentor** | Dicas em camadas (empurrão → conceito → comando) que custam XP. |
-
-O rascunho completo está em [`docs/design/`](docs/design/), em PDF, HTML e PNG.
-
-## Como um chamado é feito
-
-Cada chamado é uma pasta com arquivos simples. Por isso qualquer pessoa pode criar um:
-
-```
-chamados/capitulo-03/1042-disco-que-nao-cresce/
-├── chamado.yaml    # história, servidor, distro, prioridade, SLA, dicas
-├── quebrar.sh      # monta o cenário quebrado na máquina
-└── verificar.sh    # confere se o problema foi resolvido
+```bash
+git clone https://github.com/pdanilodev/plantao-linux.git
+cd plantao-linux/app
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-Veja o exemplo completo em [`chamados/capitulo-03/1042-disco-que-nao-cresce`](chamados/capitulo-03/1042-disco-que-nao-cresce) e o formato em [`docs/formato-de-chamado.md`](docs/formato-de-chamado.md).
+Outros comandos, dentro de `app/`:
 
-> **O nível mais alto do plantão é escrever chamados para os outros.** Quem aprende vira autor.
+| Comando | O que faz |
+| --- | --- |
+| `npm test` | Testes da lógica do jogo, do progresso e dos cenários |
+| `npm run validar-chamados` | Confere o formato de todos os chamados |
+| `npm run build` | Gera o site estático em `app/dist` |
 
-## Árvore de habilidades
+## O que já funciona
+
+| Parte | Estado |
+| --- | --- |
+| Interface Mapa Vivo: mapa, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
+| Progresso local, exportar e importar arquivo, código de progresso | Pronto e testado |
+| Nível 1 (#1011 a #1015): cenários e verificações em shell | Prontos e testados num Linux real |
+| #1042, o disco que não cresce | Pronto no modo demonstração |
+| **Modo demonstração:** as máquinas simuladas em TypeScript | Funciona para #1011 a #1015 e #1042 |
+| **Linux real no navegador (v86)** | Motor escrito, falta a imagem de disco ([imagens/](imagens/README.md)) |
+| Publicação na Vercel | Configurada em `vercel.json` |
+
+> O terminal mostra o selo **demonstração** enquanto a máquina for simulada. Quando a imagem do v86 existir, os mesmos chamados passam a rodar num Linux de verdade, sem mudar a interface.
+
+## Como o projeto é feito
 
 ```
-Fundamentos ─► Usuários e permissões ─► Processos e serviços (systemd)
-                                              │
-        ┌─────────────────────────────────────┼──────────────────────┐
-        ▼                                     ▼                      ▼
-  Armazenamento                             Rede              Pacotes e distros
-  (partições, LVM, fs, swap)       (ip, ss, DNS, firewall)   (apt, dnf, apk, pacman)
-        └──────────────────┬──────────────────┘
-                           ▼
-            Desempenho e diagnóstico ─► Automação ─► Incidentes reais
+plantao-linux/
+├── app/          # o site: React + TypeScript + Vite + xterm.js
+│   └── src/
+│       ├── componentes/   # Hud, Mapa, Fila, PainelDireito, Gaveta, Modais
+│       ├── motor/         # motores de terminal: demonstração e v86
+│       ├── progresso/     # salvar, exportar, código de progresso
+│       └── dados/         # tipos, leitura dos chamados, regras do jogo
+├── chamados/     # o conteúdo do jogo, por capítulo (YAML + shell)
+├── imagens/      # receitas das máquinas do v86 (próxima fase)
+├── docs/         # documentação e design
+└── vercel.json   # publicação
 ```
 
-## Roteiro
-
-Veja o [ROADMAP.md](ROADMAP.md). Em resumo:
-
-1. **Fase 0, ideação** ← *estamos aqui*: visão, design e formato de chamado
-2. **Fase 1, chamados no terminal**: CLI que roda cenários em containers e verifica
-3. **Fase 2, Linux no navegador**: terminal real no browser e a fila de chamados
-4. **Fase 3, raio-X**: visualização ao vivo de disco, processos, rede e permissões
-5. **Fase 4, comunidade**: editor de chamados, replays e capítulos da história
+Os chamados são lidos no build: cada pasta em `chamados/` vira parte do site. Para adicionar um chamado, basta um pull request com a pasta dele.
 
 ## Contribuindo
 
-Ainda é o começo, então toda ideia conta. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e abra uma issue com:
-
-- um **chamado** que você já resolveu no trabalho e acha que ensina algo;
-- uma **visualização** para o raio-X;
-- **críticas** ao design.
+Toda ajuda conta, principalmente chamados. Abra uma issue contando um problema real que você resolveu no trabalho: o sintoma, a distro e como achou a causa. Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença
 
-O código está sob a licença [MIT](LICENSE). As fontes Geist em `docs/design/fonts` usam a SIL Open Font License.
+Código sob a licença [MIT](LICENSE). As fontes Geist usam a SIL Open Font License.

@@ -1,0 +1,23 @@
+id: 1012
+titulo: Leve os contratos para o jurídico
+nivel: 1
+prioridade: P3
+sla_minutos: 30
+xp: 70
+habilidades: [mkdir, mv, curingas]
+servidor: garagem-01
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Paula Reis
+  setor: Jurídico
+  mensagens:
+    - texto: "Os contratos ficam caindo na pasta /srv/entrada misturados com tudo. Pode mandar só os contratos para /srv/juridico/contratos?"
+criterios:
+  - Pasta /srv/juridico/contratos existe
+  - Todos os contratos estão no jurídico
+  - Nenhum contrato ficou na entrada
+  - Os outros arquivos continuam na entrada
+dicas:
+  - { custo: 0, texto: "Liste a entrada e repare no padrão dos nomes dos contratos." }
+  - { custo: 10, texto: "Curingas escolhem vários arquivos de uma vez: contrato-*.pdf." }
+  - { custo: 25, texto: "mkdir -p /srv/juridico/contratos e mv /srv/entrada/contrato-*.pdf /srv/juridico/contratos/" }

@@ -1,0 +1,27 @@
+id: 1011
+titulo: Onde está o relatório?
+nivel: 1
+prioridade: P3
+sla_minutos: 30
+xp: 60
+habilidades: [navegacao, find]
+servidor: garagem-01
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Marina Costa
+  setor: Financeiro
+  mensagens:
+    - texto: "Alguém mexeu na pasta compartilhada e sumiu o relatório de vendas de novembro. Preciso dele hoje!"
+    - texto: "Pode deixar uma cópia na minha pasta pessoal, /home/marina?"
+      depois_de_minutos: 3
+criterios:
+  - Cópia do relatório em /home/marina
+  - Arquivo original continua no lugar
+dicas:
+  - { custo: 0, texto: "Comece olhando onde você está (pwd) e o que tem em /srv/compartilhado (ls)." }
+  - { custo: 10, texto: "O find procura arquivos pelo nome em todas as subpastas: find /srv -name 'padrão'." }
+  - { custo: 25, texto: "find /srv/compartilhado -name '*novembro*' e depois cp caminho/do/arquivo /home/marina/" }
+aprendizado:
+  - pwd mostra onde você está; ls lista; cd entra em pastas.
+  - find percorre pastas e subpastas procurando por nome, tipo ou data.
+  - cp copia e mantém o original; mv move.

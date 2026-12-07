@@ -1,0 +1,50 @@
+import { nivelDe } from '../progresso/progresso'
+import { relogio } from '../dados/jogo'
+import type { Capitulo } from '../dados/tipos'
+
+interface Props {
+  capitulo: Capitulo
+  capitulos: Capitulo[]
+  capituloLiberado: (n: number) => boolean
+  aoTrocarCapitulo: (n: number) => void
+  servidores: number
+  incidentes: number
+  disponibilidade: number
+  segundosDePlantao: number
+  xp: number
+  aoAbrirProgresso: () => void
+}
+
+export function Hud(p: Props) {
+  const n = nivelDe(p.xp)
+  return (
+    <header className="hud vidro">
+      <div className="marca" aria-hidden>&gt;_</div>
+      <div className="hud-titulo">
+        <b>Acme Cloud</b>
+        <span>Capítulo {p.capitulo.numero} · {p.capitulo.titulo}</span>
+      </div>
+      <nav className="capitulos" aria-label="Capítulos">
+        {p.capitulos.map((c) => (
+          <button key={c.numero} aria-pressed={c.numero === p.capitulo.numero} disabled={!p.capituloLiberado(c.numero)} onClick={() => p.aoTrocarCapitulo(c.numero)} title={c.titulo}>
+            Cap. {c.numero}
+          </button>
+        ))}
+      </nav>
+      <div style={{ flex: 1 }} />
+      <div className="estatistica"><b>{p.servidores}</b><span>{p.servidores === 1 ? 'servidor' : 'servidores'}</span></div>
+      <div className="estatistica"><b style={{ color: p.incidentes ? 'var(--rosa)' : 'var(--verde)' }}>{p.incidentes}</b><span>{p.incidentes === 1 ? 'incidente' : 'incidentes'}</span></div>
+      <div className="estatistica"><b style={{ color: 'var(--verde)' }}>{p.disponibilidade.toFixed(1).replace('.', ',')}%</b><span>disponibilidade</span></div>
+      <div className="estatistica"><b>{relogio(p.segundosDePlantao)}</b><span>de plantão</span></div>
+      <button className="nivel" onClick={p.aoAbrirProgresso} title="Progresso: exportar, importar e código">
+        <div>
+          <div style={{ fontSize: 11.5, textAlign: 'left' }}><b>Nível {n.nivel}</b> <span style={{ color: 'var(--t2)' }} className="mono">{p.xp} XP</span></div>
+          <div className="nivel-barra"><i style={{ width: `${(n.noNivel / n.total) * 100}%` }} /></div>
+        </div>
+        <span className="avatar" style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg, rgba(79,209,255,.25), rgba(157,140,255,.25))', color: 'var(--t1)' }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+        </span>
+      </button>
+    </header>
+  )
+}

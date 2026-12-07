@@ -1,0 +1,23 @@
+id: 1013
+titulo: O que diz esse log?
+nivel: 1
+prioridade: P2
+sla_minutos: 30
+xp: 80
+habilidades: [less, grep, head, tail]
+servidor: garagem-01
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Rafael Souza
+  setor: Vendas
+  mensagens:
+    - texto: "O sistema de vendas deu erro hoje cedo. O fornecedor quer a primeira linha de ERRO do log /var/log/vendas/app.log."
+    - texto: "Salva ela num arquivo /home/rafael/primeiro-erro.txt que eu encaminho."
+      depois_de_minutos: 2
+criterios:
+  - Arquivo /home/rafael/primeiro-erro.txt existe
+  - Contém exatamente a primeira linha de ERRO
+dicas:
+  - { custo: 0, texto: "O log é grande demais para o cat. Experimente less ou head." }
+  - { custo: 10, texto: "grep filtra só as linhas que contêm uma palavra; head -n 1 pega a primeira." }
+  - { custo: 25, texto: "grep ERRO /var/log/vendas/app.log | head -n 1 > /home/rafael/primeiro-erro.txt" }

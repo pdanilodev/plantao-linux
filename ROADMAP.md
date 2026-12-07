@@ -7,13 +7,22 @@ Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao l
 - [x] Visão do produto
 - [x] Rascunho da mesa do plantonista ([docs/design](docs/design))
 - [x] Primeiro chamado de exemplo (#1042, disco que não cresce)
-- [ ] Formato de chamado estável (v1)
-- [ ] Escrever mais 5 chamados, um por área da árvore de habilidades
-- [ ] Telas: mapa de progresso, tela de chamado resolvido e replay
+- [x] Formato de chamado v1 e validador (`npm run validar-chamados`)
+- [x] Nível 1 completo: chamados #1011 a #1015 com cenário e verificação testados
+- [x] Design system escolhido: Mapa Vivo
+- [x] Documentação v0.3 em PDF
+- [x] Interface do jogo (app/) com modo demonstração
+- [ ] Telas: mapa de progresso e replay
 
 **Você aprende:** LVM, sistemas de arquivos, diferenças entre distros.
 
-## Fase 1: chamados no terminal (CLI)
+## Fase 1: Linux real no navegador ← próxima
+
+- [ ] Imagem Debian 32 bits para o v86 com o agente na ttyS1 (ver imagens/README.md)
+- [ ] Ligar o MotorV86 (app/src/motor/v86.ts) a essa imagem
+- [ ] Publicar na Vercel
+
+## Fase 1b: chamados no terminal (CLI)
 
 - [ ] `plantao iniciar 1042` sobe uma máquina com o cenário quebrado
 - [ ] `plantao verificar` roda o `verificar.sh` e mostra os critérios

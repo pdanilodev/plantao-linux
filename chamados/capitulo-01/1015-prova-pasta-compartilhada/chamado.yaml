@@ -1,0 +1,22 @@
+id: 1015
+titulo: "Prova: a pasta compartilhada virou bagunça"
+nivel: 1
+prioridade: P2
+sla_minutos: 45
+xp: 150
+prova: true
+habilidades: [navegacao, find, mkdir, mv, curingas]
+servidor: garagem-01
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Carla Mendes
+  setor: Diretoria
+  mensagens:
+    - texto: "A pasta /srv/bagunca tem centenas de arquivos soltos. Quero tudo separado em pdf, planilhas e imagens. Sem perder nada!"
+criterios:
+  - Nenhum arquivo solto em /srv/bagunca
+  - PDFs em /srv/bagunca/pdf
+  - Planilhas em /srv/bagunca/planilhas
+  - Imagens em /srv/bagunca/imagens
+  - Nenhum arquivo perdido
+dicas: []

@@ -1,0 +1,22 @@
+id: 1044
+titulo: O joao não consegue entrar por SSH
+nivel: 4
+prioridade: P3
+sla_minutos: 120
+xp: 120
+habilidades: [armazenamento, inodes, ssh]
+servidor: bastion
+rascunho: true
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: João Pereira
+  setor: Desenvolvimento
+  mensagens:
+    - texto: "Minha senha não funciona mais no bastion. Já troquei duas vezes."
+criterios:
+  - O joao consegue entrar por SSH
+  - /home com espaço e inodes livres
+dicas:
+  - { custo: 0, texto: "A senha pode não ser o problema. Olhe o log de autenticação." }
+  - { custo: 10, texto: "Um disco pode ficar cheio de inodes mesmo com espaço sobrando: df -i." }
+  - { custo: 25, texto: "Ache a pasta com milhares de arquivos pequenos e limpe com cuidado." }

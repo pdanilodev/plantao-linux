@@ -1,0 +1,22 @@
+numero: 2
+titulo: Primeiros clientes
+descricao: Chegam os primeiros clientes pagantes. São 8 servidores, um banco de dados e muita pressa.
+niveis: [4, 5, 6]
+servidores:
+  - { id: internet, nome: internet, funcao: clientes, tipo: nuvem, x: 3, y: 12 }
+  - { id: lb-01, nome: lb-01, funcao: balanceador, distro: Alpine 3.20, x: 24, y: 12, uso: 22 }
+  - { id: web-01, nome: web-01, funcao: nginx, distro: Debian 12, x: 56, y: 4, uso: 81 }
+  - { id: web-02, nome: web-02, funcao: nginx, distro: Rocky 9, x: 56, y: 30, uso: 34 }
+  - { id: app-03, nome: app-03, funcao: api, distro: Debian 12, x: 38, y: 52, uso: 48 }
+  - { id: bastion, nome: bastion, funcao: acesso SSH, distro: Debian 12, x: 12, y: 62, uso: 12 }
+  - { id: db-02, nome: db-02, funcao: postgres, distro: Rocky 9, x: 68, y: 70, uso: 95 }
+  - { id: backup-01, nome: backup-01, funcao: réplica noturna, distro: Debian 12, x: 70, y: 96, uso: 41 }
+conexoes:
+  - [internet, lb-01]
+  - [lb-01, web-01]
+  - [lb-01, web-02]
+  - [web-01, app-03]
+  - [web-02, app-03]
+  - [app-03, db-02]
+  - [bastion, app-03]
+  - [db-02, backup-01]

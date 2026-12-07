@@ -1,0 +1,22 @@
+id: 1043
+titulo: O /var/log enche toda semana
+nivel: 4
+prioridade: P2
+sla_minutos: 60
+xp: 150
+habilidades: [armazenamento, logs, logrotate]
+servidor: web-01
+rascunho: true
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Lucas Prado
+  setor: Marketing
+  mensagens:
+    - texto: "O site ficou fora do ar de novo de madrugada. Toda segunda acontece isso."
+criterios:
+  - /var/log com menos de 50% de uso
+  - Logs do nginx com rotação diária e compressão
+dicas:
+  - { custo: 0, texto: "Descubra qual pasta está crescendo com du." }
+  - { custo: 10, texto: "Logs precisam de rotação: arquivos antigos são comprimidos e apagados." }
+  - { custo: 25, texto: "Ajuste /etc/logrotate.d/nginx com daily, rotate 7 e compress." }

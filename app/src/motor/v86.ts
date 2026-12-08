@@ -39,7 +39,7 @@ let manifesto: Manifesto | null | undefined
 export async function carregarManifesto(): Promise<Manifesto | null> {
   if (manifesto !== undefined) return manifesto
   try {
-    const r = await fetch('/maquinas/manifesto.json')
+    const r = await fetch('./maquinas/manifesto.json')
     manifesto = r.ok ? ((await r.json()) as Manifesto) : null
   } catch {
     manifesto = null

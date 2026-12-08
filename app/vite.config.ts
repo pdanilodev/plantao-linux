@@ -20,6 +20,7 @@ function conteudo(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), conteudo()],
   build: { rollupOptions: { output: { manualChunks: { terminal: ['@xterm/xterm', '@xterm/addon-fit'], react: ['react', 'react-dom'] } } } },
   test: { environment: 'node' },

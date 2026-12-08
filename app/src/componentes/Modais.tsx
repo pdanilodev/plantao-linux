@@ -22,7 +22,7 @@ export function BoasVindas({ aoComecar }: { aoComecar: () => void }) {
   return (
     <Veu>
       <div className="modal vidro boas-vindas">
-        <img src="/favicon.svg" width="72" height="72" alt="" />
+        <img src="./favicon.svg" width="72" height="72" alt="" />
         <h1>plantão<span>.linux</span></h1>
         <p style={{ fontSize: 15, lineHeight: '23px', maxWidth: 460 }}>
           Você acaba de entrar como a primeira pessoa de TI da <b style={{ color: 'var(--t1)' }}>Acme Cloud</b>. Os chamados vão aparecer no mapa. Clique no servidor, resolva no terminal e verifique.

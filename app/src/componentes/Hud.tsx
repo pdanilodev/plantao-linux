@@ -19,7 +19,7 @@ export function Hud(p: Props) {
   const n = nivelDe(p.xp)
   return (
     <header className="hud vidro">
-      <img src="/favicon.svg" width="32" height="32" alt="" style={{ flex: "none" }} />
+      <img src="./favicon.svg" width="32" height="32" alt="" style={{ flex: "none" }} />
       <div className="hud-titulo">
         <b>Acme Cloud</b>
         <span>Capítulo {p.capitulo.numero} · {p.capitulo.titulo}</span>

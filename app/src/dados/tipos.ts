@@ -88,4 +88,5 @@ export interface Chamado {
 export interface Conteudo {
   capitulos: Capitulo[]
   chamados: Chamado[]
+  glossario: { termo: string; texto: string }[]
 }

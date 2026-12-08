@@ -86,9 +86,11 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
 .botao:active { transform: translateY(1px); }
 .botao:disabled { opacity: 0.45; cursor: not-allowed; }
 .botao.principal {
-  background: var(--gradiente); border-color: transparent; color: #050913; font-weight: 650;
-  box-shadow: 0 6px 22px rgba(157, 140, 255, 0.35);
+  background: var(--ciano); border-color: var(--ciano); color: #04121f; font-weight: 650;
+  box-shadow: 0 0 0 1px rgba(79, 209, 255, 0.25), 0 8px 24px rgba(79, 209, 255, 0.22);
 }
+.botao.principal:hover { background: #7be0ff; border-color: #7be0ff; }
+.botao.principal .kbd { color: #04121f !important; border-color: rgba(4, 18, 31, 0.35) !important; }
 .botao.pequeno { padding: 4px 9px; font-size: 11px; border-radius: 8px; }
 .botao.fantasma { background: transparent; border-color: transparent; color: var(--t2); }
 .botao.fantasma:hover { color: var(--t1); background: rgba(255, 255, 255, 0.05); }
@@ -101,7 +103,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
   display: flex; align-items: center; gap: 18px; padding: 0 10px 0 14px; z-index: 5;
 }
 .marca {
-  width: 30px; height: 30px; border-radius: 9px; background: var(--gradiente);
+  width: 30px; height: 30px; border-radius: 9px; background: var(--ciano);
   display: grid; place-items: center; font: 700 12px var(--mono); color: #050913;
   box-shadow: 0 0 22px rgba(157, 140, 255, 0.45); flex: none;
 }
@@ -270,7 +272,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
 .boas-vindas { width: min(640px, 92vw); text-align: center; align-items: center; padding: 40px; }
 .boas-vindas .marca { width: 56px; height: 56px; border-radius: 16px; font-size: 20px; }
 .boas-vindas h1 { margin: 4px 0 0; font-size: 34px; letter-spacing: -0.03em; }
-.boas-vindas h1 span { background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.boas-vindas h1 span { color: var(--ciano); }
 
 @keyframes surgir { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
@@ -326,16 +328,17 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
 .conceito p { margin: 5px 0 0; font-size: 12.5px !important; line-height: 19px !important; }
 .guia-grupo { margin-bottom: 18px; }
 .guia-grupo .rotulo { display: block; margin-bottom: 6px; }
-.guia-cmd { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--borda); }
+.guia-cmd { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--borda); }
+.guia-cmd .esq { display: flex; flex-direction: column; gap: 4px; }
 .guia-cmd .nome { font: 600 13px var(--mono); color: var(--ciano); }
 .guia-cmd p { margin: 0; font-size: 13px !important; line-height: 19px !important; }
-.guia-cmd .exemplo { display: inline-block; margin-top: 5px; font: 11.5px var(--mono); color: var(--verde); background: rgba(0, 0, 0, 0.3); padding: 3px 8px; border-radius: 6px; }
+
 .guia-cuidados { margin-top: 18px; padding: 13px 16px; border-radius: 12px; background: rgba(255, 92, 122, 0.07); border: 1px solid rgba(255, 92, 122, 0.3); }
 .guia-cuidados b { color: var(--rosa); }
 .guia-cuidados ul { margin: 6px 0 0; padding-left: 18px; }
 .guia-passos { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .guia-passo { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
-.guia-passo > span { width: 30px; height: 30px; border-radius: 50%; background: var(--gradiente); color: #050913; display: grid; place-items: center; font: 700 12px var(--mono); }
+.guia-passo > span { width: 30px; height: 30px; border-radius: 50%; background: rgba(79, 209, 255, 0.14); border: 1px solid rgba(79, 209, 255, 0.45); color: var(--ciano); display: grid; place-items: center; font: 700 12px var(--mono); }
 .guia-passo p { margin: 2px 0 0; }
 .guia-tabela td { padding: 5px 14px 5px 0; color: var(--t2); font-size: 13px; }
 
@@ -353,3 +356,36 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
 
 /* ---------- botões do HUD ---------- */
 .hud-ajuda { display: flex; gap: 6px; }
+
+/* ---------- guia v2 ---------- */
+.guia-busca { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; height: 36px; border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--borda-forte); color: var(--t3); margin-bottom: 8px; }
+.guia-busca:focus-within { border-color: var(--ciano); color: var(--ciano); }
+.guia-busca input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--t1); font: 13px var(--sans); }
+.guia-busca .kbd { font-size: 9.5px; }
+.guia-nav .cap { display: flex; flex-direction: column; gap: 6px; }
+.barrinha { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.barrinha i { display: block; height: 100%; background: var(--verde); border-radius: 2px; }
+.guia-secoes { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 4px; position: sticky; top: -28px; padding: 10px 0; background: linear-gradient(var(--vidro-forte) 70%, transparent); z-index: 1; }
+.guia-secoes button { border: 1px solid var(--borda-forte); background: rgba(255, 255, 255, 0.03); padding: 5px 11px; border-radius: 999px; font-size: 12px; color: var(--t2); }
+.guia-secoes button:hover { color: var(--ciano); border-color: rgba(79, 209, 255, 0.5); }
+.guia-corpo h3[id] { scroll-margin-top: 56px; }
+.exemplo { margin-top: 7px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.exemplo code { font: 12px var(--mono); color: var(--verde); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda); padding: 5px 10px; border-radius: 8px; }
+.exemplo code span { color: var(--t3); }
+.exemplo button { border: 1px solid var(--borda-forte); background: none; padding: 4px 9px; border-radius: 7px; font: 600 10.5px var(--mono); color: var(--t2); }
+.exemplo button:hover { color: var(--t1); }
+.exemplo button.digitar { color: var(--ciano); border-color: rgba(79, 209, 255, 0.45); }
+.de { font: 10px var(--mono); color: var(--t3); }
+.conceito .de { display: block; margin-bottom: 3px; }
+.contagem { font: 500 11px var(--mono); color: var(--t3); margin-left: 6px; }
+.guia-chamados { display: flex; flex-direction: column; gap: 6px; }
+.guia-chamados button { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--borda); font-size: 13px; }
+.guia-chamados button:hover:not(:disabled) { border-color: rgba(79, 209, 255, 0.5); }
+.guia-chamados button:disabled { opacity: 0.5; cursor: not-allowed; }
+.guia-chamados .mono { color: var(--ciano); font-size: 12px; }
+.guia-chamados .s { font: 11px var(--mono); color: var(--t3); }
+.guia-chamados .feito .s { color: var(--verde); }
+.glossario { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.glossario > div { padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--borda); }
+.glossario dt { font-weight: 650; font-size: 13.5px; }
+.glossario dd { margin: 4px 0 0; font-size: 12.5px; line-height: 19px; color: var(--t2); }

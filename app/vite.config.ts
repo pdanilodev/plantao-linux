@@ -14,7 +14,7 @@ function conteudo(): Plugin {
       if (id !== '\0' + ID) return
       const dados = carregarConteudo()
       for (const arquivo of dados.arquivos) this.addWatchFile(arquivo)
-      return `export default ${JSON.stringify({ capitulos: dados.capitulos, chamados: dados.chamados })}`
+      return `export default ${JSON.stringify({ capitulos: dados.capitulos, chamados: dados.chamados, glossario: dados.glossario })}`
     },
   }
 }

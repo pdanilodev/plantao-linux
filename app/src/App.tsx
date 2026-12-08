@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Fila, ProgressoCapitulo } from './componentes/Fila'
-import { Guia } from './componentes/Guia'
+import { Guia, type AbaGuia } from './componentes/Guia'
 import { Missao } from './componentes/Missao'
 import { Tour, type EtapaTour } from './componentes/Tour'
 import { Gaveta } from './componentes/Gaveta'
@@ -50,7 +50,7 @@ export default function App() {
   const [fim, setFim] = useState<{ chamado: Chamado; xp: number; segundos: number; dicas: number }>()
   const [recemResolvido, setRecemResolvido] = useState<string>()
   const [verFila, setVerFila] = useState(false)
-  const [guia, setGuia] = useState<number | 'jogar' | null>(null)
+  const [guia, setGuia] = useState<AbaGuia | null>(null)
   const [tour, setTour] = useState(false)
   const [feitos, setFeitos] = useState<Record<number, number[]>>({})
 
@@ -284,7 +284,7 @@ export default function App() {
       )}
       {fim && <Resolvido {...fim} aoFechar={() => setFim(undefined)} aoProximo={proximo ? () => { setFim(undefined); abrir(proximo) } : undefined} />}
       {tour && <Tour etapas={ETAPAS_TOUR} textoFinal="Abrir o primeiro chamado" aoPular={() => setTour(false)} aoTerminar={() => { setTour(false); comecarPrimeiro() }} />}
-      {guia !== null && <Guia capitulos={conteudo.capitulos} inicial={guia} aoFechar={() => setGuia(null)} aoVerTour={() => { setGuia(null); setGaveta(false); setTour(true) }} />}
+      {guia !== null && <Guia capitulos={conteudo.capitulos} chamados={conteudo.chamados} glossario={conteudo.glossario} resolvidos={new Set(Object.keys(progresso.resolvidos).map(Number))} aoDigitar={motor && aberto ? (cmd) => { setGuia(null); digitar(cmd) } : undefined} aoAbrirChamado={(c) => { setGuia(null); setCapNum(c.capitulo); abrir(c) }} inicial={guia} aoFechar={() => setGuia(null)} aoVerTour={() => { setGuia(null); setGaveta(false); setTour(true) }} />}
       {modalProgresso && <ProgressoModal progresso={progresso} aoTrocar={setProgresso} aoFechar={() => setModalProgresso(false)} />}
     </main>
   )

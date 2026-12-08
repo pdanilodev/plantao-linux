@@ -42,5 +42,11 @@ export function carregarConteudo(raiz = RAIZ) {
     }
   }
   chamados.sort((a, b) => a.id - b.id)
-  return { capitulos, chamados, arquivos }
+  const glosArq = join(raiz, 'glossario.yaml')
+  let glossario = []
+  if (existsSync(glosArq)) {
+    arquivos.push(glosArq)
+    glossario = parse(readFileSync(glosArq, 'utf8')).sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'))
+  }
+  return { capitulos, chamados, glossario, arquivos }
 }

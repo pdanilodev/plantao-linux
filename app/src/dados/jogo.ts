@@ -38,7 +38,7 @@ export function disponibilidade(chamados: Chamado[], p: Progresso) {
   return Math.max(90, 99.9 - total)
 }
 
-export const corPrioridade = (pr: Prioridade) => (pr === 'P0' || pr === 'P1' ? 'rosa' : pr === 'P2' ? 'ambar' : 'ciano')
+export const corPrioridade = (pr: Prioridade) => (pr === 'P0' || pr === 'P1' ? 'rosa' : pr === 'P2' ? 'ambar' : 'violeta')
 
 export const relogio = (segundos: number) => {
   const s = Math.max(0, Math.round(segundos))

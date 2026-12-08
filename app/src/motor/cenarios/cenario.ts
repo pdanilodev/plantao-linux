@@ -14,12 +14,12 @@ export interface Cenario {
 }
 
 export const cor = {
-  verde: (s: string) => `\x1b[38;2;52;224;161m${s}\x1b[0m`,
-  ciano: (s: string) => `\x1b[38;2;79;209;255m${s}\x1b[0m`,
-  rosa: (s: string) => `\x1b[38;2;255;92;122m${s}\x1b[0m`,
-  ambar: (s: string) => `\x1b[38;2;255;181;71m${s}\x1b[0m`,
-  violeta: (s: string) => `\x1b[38;2;179;166;255m${s}\x1b[0m`,
-  fraco: (s: string) => `\x1b[38;2;83;102;140m${s}\x1b[0m`,
+  verde: (s: string) => `\x1b[38;2;95;196;138m${s}\x1b[0m`,
+  ciano: (s: string) => `\x1b[38;2;125;163;200m${s}\x1b[0m`,
+  rosa: (s: string) => `\x1b[38;2;240;69;58m${s}\x1b[0m`,
+  ambar: (s: string) => `\x1b[38;2;242;193;78m${s}\x1b[0m`,
+  violeta: (s: string) => `\x1b[38;2;157;187;216m${s}\x1b[0m`,
+  fraco: (s: string) => `\x1b[38;2;92;97;104m${s}\x1b[0m`,
   forte: (s: string) => `\x1b[1m${s}\x1b[0m`,
 }
 

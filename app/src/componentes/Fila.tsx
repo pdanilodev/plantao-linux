@@ -34,7 +34,7 @@ export function Fila(p: Props) {
         <h2>Chamados</h2>
         <span className="mono" style={{ fontSize: 11, color: 'var(--t3)' }}>{pendentes.length} {pendentes.length === 1 ? 'aberto' : 'abertos'}</span>
         <div style={{ flex: 1 }} />
-        {pendentes.length > 0 && <span className="pilula p-ciano"><i />{pendentes.length} na fila</span>}
+        {pendentes.length > 0 && <span className="pilula p-cinza"><i />{pendentes.length} na fila</span>}
       </div>
       <div className="lista-chamados">
         {ordem.map((c) => {

@@ -47,7 +47,7 @@ export function Hud(p: Props) {
           <div style={{ fontSize: 11.5, textAlign: 'left' }}><b>Nível {n.nivel}</b> <span style={{ color: 'var(--t2)' }} className="mono">{p.xp} XP</span></div>
           <div className="nivel-barra"><i style={{ width: `${(n.noNivel / n.total) * 100}%` }} /></div>
         </div>
-        <span className="avatar" style={{ width: 30, height: 30, borderRadius: 9, background: 'linear-gradient(135deg, rgba(79,209,255,.25), rgba(157,140,255,.25))', color: 'var(--t1)' }}>
+        <span className="avatar" style={{ width: 30, height: 30, borderRadius: 9, background: 'rgba(255, 255, 255, 0.06)', color: 'var(--t1)' }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
         </span>
       </button>

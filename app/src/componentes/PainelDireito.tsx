@@ -17,12 +17,12 @@ interface Props {
 }
 
 const COR: Record<CamadaDisco['camada'], string> = {
-  DISCO: 'linear-gradient(90deg,#4FD1FF,#7BE0FF)',
-  PARTIÇÃO: 'linear-gradient(90deg,#4FD1FF,#7BE0FF)',
-  PV: 'linear-gradient(90deg,#8D7BFF,#B3A6FF)',
-  VG: 'linear-gradient(90deg,#8D7BFF,#B3A6FF)',
-  LV: 'linear-gradient(90deg,#FFB547,#FFD08A)',
-  FS: 'linear-gradient(90deg,#FF5C7A,#FF8AA0)',
+  DISCO: '#8E98A3',
+  PARTIÇÃO: '#8E98A3',
+  PV: '#7DA3C8',
+  VG: '#7DA3C8',
+  LV: '#F2C14E',
+  FS: '#F0453A',
 }
 
 function Disco({ camadas }: { camadas: CamadaDisco[] }) {
@@ -51,7 +51,7 @@ function Disco({ camadas }: { camadas: CamadaDisco[] }) {
             <div key={c.camada} className="camada" title={`${c.camada} ${c.nome}: ${c.total}G`}>
               <span className="lb">{c.camada === 'FS' ? 'XFS' : c.camada}</span>
               <div className="trilho">
-                <div className={`bloco ${c.mudou ? 'mudou' : ''}`} style={{ width: pct(usado, c.escala), background: COR[c.camada], boxShadow: c.camada === 'FS' && usado / c.total > 0.9 ? '0 0 18px rgba(255,92,122,.4)' : undefined }}>
+                <div className={`bloco ${c.mudou ? 'mudou' : ''}`} style={{ width: pct(usado, c.escala), background: COR[c.camada], boxShadow: undefined }}>
                   {rotulo}
                 </div>
                 {resto > 0 && <div className={`bloco ${corResto}`} style={{ width: pct(resto, c.escala) }}>{c.camada === 'VG' ? 'livre' : ''}</div>}
@@ -145,14 +145,14 @@ export function PainelDireito(p: Props) {
               const r = p.criterios.find((c) => c.texto === texto)
               return (
                 <div key={texto} className={`criterio ${r ? (r.ok ? 'ok' : 'falha') : ''}`}>
-                  <span className="caixa">{r?.ok && <svg width="10" height="10" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" stroke="#34E0A1" strokeWidth="3.5" fill="none" strokeLinecap="round" /></svg>}</span>
+                  <span className="caixa">{r?.ok && <svg width="10" height="10" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" stroke="#5FC48A" strokeWidth="3.5" fill="none" strokeLinecap="round" /></svg>}</span>
                   {texto}
                 </div>
               )
             })}
           </div>
           <button className="botao principal" disabled={!p.podeVerificar || p.verificando} onClick={p.aoVerificar} style={{ justifyContent: 'center' }}>
-            {p.verificando ? 'Verificando…' : 'Verificar solução'} <span className="kbd" style={{ color: '#050913', borderColor: 'rgba(5,9,19,.35)' }}>Ctrl ↵</span>
+            {p.verificando ? 'Verificando…' : 'Verificar solução'} <span className="kbd" style={{ color: '#121315', borderColor: 'rgba(22, 24, 27, .35)' }}>Ctrl ↵</span>
           </button>
         </div>
       )}

@@ -117,7 +117,7 @@ export class MotorDemonstracao implements Motor {
     if (!this.cenario || estado === undefined) return
     this.cenario.restaurar(estado)
     this.linha = ''
-    this.emitir('\r\n\x1b[38;2;79;209;255m↺ máquina restaurada ao snapshot\x1b[0m\r\n' + this.cenario.prompt())
+    this.emitir('\r\n\x1b[38;2;255;107;26m↺ máquina restaurada ao snapshot\x1b[0m\r\n' + this.cenario.prompt())
   }
 
   encerrar() {

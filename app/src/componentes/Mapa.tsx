@@ -44,8 +44,8 @@ export function Mapa(p: Props) {
       <div className="mapa-legenda rotulo">Mapa da infraestrutura · clique num servidor para abrir o terminal</div>
       <svg aria-hidden>
         <defs>
-          <linearGradient id="lnB" x1="0" x2="1"><stop offset="0" stopColor="#4FD1FF" stopOpacity=".55" /><stop offset="1" stopColor="#9D8CFF" stopOpacity=".55" /></linearGradient>
-          <linearGradient id="lnR" x1="0" x2="1"><stop offset="0" stopColor="#4FD1FF" stopOpacity=".5" /><stop offset="1" stopColor="#FF5C7A" stopOpacity=".95" /></linearGradient>
+          
+          
         </defs>
         {p.capitulo.conexoes.map(([a, b]) => {
           const A = centro(a)
@@ -55,8 +55,8 @@ export function Mapa(p: Props) {
           const quente = estados[a]?.estado === 'incidente' || estados[b]?.estado === 'incidente'
           return (
             <g key={a + b}>
-              <path className="conexao" d={d} stroke={quente ? 'url(#lnR)' : 'url(#lnB)'} strokeWidth={quente ? 2.2 : 1.5} />
-              <circle r={quente ? 3 : 2.4} fill={quente ? '#FF5C7A' : '#4FD1FF'} className="particula" style={{ offsetPath: `path('${d}')`, animationDelay: `${(a.length * 0.37) % 3}s` }} />
+              <path className="conexao" d={d} stroke={quente ? '#F0453A' : '#3A3E44'} strokeWidth={quente ? 2.2 : 1.5} />
+              <circle r={quente ? 3 : 2.4} fill={quente ? '#F0453A' : '#8A9097'} className="particula" style={{ offsetPath: `path('${d}')`, animationDelay: `${(a.length * 0.37) % 3}s` }} />
             </g>
           )
         })}

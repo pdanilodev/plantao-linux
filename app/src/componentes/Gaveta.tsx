@@ -37,10 +37,10 @@ export function Gaveta(p: Props) {
       cursorBlink: true,
       allowTransparency: true,
       theme: {
-        background: '#00000000', foreground: '#C9D6F2', cursor: '#4FD1FF', cursorAccent: '#050913',
-        selectionBackground: 'rgba(79,209,255,.25)', black: '#0B1224', blue: '#4FD1FF', cyan: '#4FD1FF',
-        green: '#34E0A1', magenta: '#9D8CFF', red: '#FF5C7A', yellow: '#FFB547', white: '#E6EEFF',
-        brightBlack: '#53668C', brightBlue: '#7BE0FF', brightGreen: '#7FE7B9', brightRed: '#FF8AA0',
+        background: '#00000000', foreground: '#D5D8DC', cursor: '#FF6B1A', cursorAccent: '#121315',
+        selectionBackground: 'rgba(255, 107, 26, .25)', black: '#1E2125', blue: '#7DA3C8', cyan: '#7DA3C8',
+        green: '#5FC48A', magenta: '#7DA3C8', red: '#F0453A', yellow: '#F2C14E', white: '#E4E6E8',
+        brightBlack: '#5C6168', brightBlue: '#9DBBD8', brightGreen: '#8FD9AE', brightRed: '#F46B62',
       },
     })
     const f = new FitAddon()

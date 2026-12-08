@@ -40,7 +40,7 @@ export function Resolvido(p: { chamado: Chamado; xp: number; segundos: number; d
   return (
     <Veu aoFechar={p.aoFechar}>
       <div className="modal vidro" style={{ textAlign: 'center' }}>
-        <div className="selo-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4L18 8" stroke="#34E0A1" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+        <div className="selo-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4L18 8" stroke="#5FC48A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
         <h2>#{p.chamado.id} resolvido em {relogio(p.segundos)}</h2>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
           <span className="pilula p-ciano">+{p.xp} XP</span>

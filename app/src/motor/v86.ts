@@ -86,14 +86,22 @@ export class MotorV86 implements Motor {
     })
     this.emu.add_listener('serial0-output-byte', (b) => {
       const s = this.dec.decode(new Uint8Array([b]), { stream: true })
+      if (!this.ouvintes.size) this.pendente += s
       for (const fn of this.ouvintes) fn(s)
     })
     this.emu.add_listener('serial1-output-byte', (b) => this.aoAgente(String.fromCharCode(b)))
     if (chamado.scripts.quebrar) await this.interno(chamado.scripts.quebrar)
   }
 
+  /** Saída que chegou antes de o terminal começar a ouvir. */
+  private pendente = ''
+
   aoReceber(fn: (d: string) => void) {
     this.ouvintes.add(fn)
+    if (this.pendente) {
+      fn(this.pendente)
+      this.pendente = ''
+    }
     return () => this.ouvintes.delete(fn)
   }
 

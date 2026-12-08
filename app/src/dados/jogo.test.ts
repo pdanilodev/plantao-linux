@@ -16,7 +16,7 @@ it('a prova só libera depois dos outros chamados do nível', () => {
 
 it('o servidor mostra o chamado mais urgente', () => {
   const s = { id: 's', nome: 's', funcao: '', x: 0, y: 0 }
-  expect(estadoDoServidor(s, todos, VAZIO)).toMatchObject({ estado: 'incidente', chamado: { id: 1012 } })
+  expect(estadoDoServidor(s, todos, VAZIO)).toMatchObject({ estado: 'incidente', chamado: { id: 1011 } })
   const p = registrar(VAZIO, 1012, { em: 0, segundos: 1, dicas: 0, xp: 1 })
   expect(estadoDoServidor(s, todos, p)).toMatchObject({ estado: 'atencao', chamado: { id: 1011 } })
 })

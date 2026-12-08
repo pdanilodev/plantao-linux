@@ -18,7 +18,13 @@ export function carregarConteudo(raiz = RAIZ) {
     const capArq = join(dirCap, 'capitulo.yaml')
     if (existsSync(capArq)) {
       arquivos.push(capArq)
-      capitulos.push(parse(readFileSync(capArq, 'utf8')))
+      const guiaArq = join(dirCap, 'guia.yaml')
+      const cap = parse(readFileSync(capArq, 'utf8'))
+      if (existsSync(guiaArq)) {
+        arquivos.push(guiaArq)
+        cap.guia = parse(readFileSync(guiaArq, 'utf8'))
+      }
+      capitulos.push(cap)
     }
     for (const sub of readdirSync(dirCap).sort()) {
       const dir = join(dirCap, sub)

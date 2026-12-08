@@ -1,5 +1,5 @@
-import { bloqueio, corPrioridade, iniciais, porPrioridade, relogio, resolvido } from '../dados/jogo'
-import type { Capitulo, Chamado, Mensagem } from '../dados/tipos'
+import { bloqueio, corPrioridade, ordemDeJogo, relogio, resolvido } from '../dados/jogo'
+import type { Capitulo, Chamado } from '../dados/tipos'
 import type { Progresso } from '../progresso/progresso'
 
 interface Props {
@@ -8,16 +8,26 @@ interface Props {
   progresso: Progresso
   aberto?: Chamado
   slaRestante?: number
-  mensagens: Mensagem[]
-  alerta?: string
   aoAbrir: (c: Chamado) => void
+}
+
+export function ProgressoCapitulo({ capitulo, chamados, progresso, aberto }: Pick<Props, 'capitulo' | 'chamados' | 'progresso' | 'aberto'>) {
+  const doNivel = aberto ? chamados.filter((c) => c.nivel === aberto.nivel && !c.rascunho) : chamados.filter((c) => !c.rascunho)
+  return (
+    <div className="progresso-cap">
+      <span className="rotulo">Capítulo {capitulo.numero}{aberto ? ` · nível ${aberto.nivel}` : ''}</span>
+      <div className="segmentos">
+        {doNivel.map((c) => <i key={c.id} className={resolvido(c, progresso) ? 'feito' : aberto?.id === c.id ? 'agora' : ''} title={`#${c.id}`} />)}
+      </div>
+      <span style={{ fontSize: 11.5, color: 'var(--t2)' }}>{chamados.filter((c) => resolvido(c, progresso)).length} de {chamados.filter((c) => !c.rascunho).length} chamados resolvidos</span>
+    </div>
+  )
 }
 
 export function Fila(p: Props) {
   const pendentes = p.chamados.filter((c) => !resolvido(c, p.progresso) && !c.rascunho)
   const peso = (c: Chamado) => (resolvido(c, p.progresso) ? 3 : c.rascunho ? 2 : bloqueio(c, p.chamados, p.progresso) ? 1 : 0)
-  const ordem = [...p.chamados].sort((a, b) => peso(a) - peso(b) || porPrioridade(a, b))
-  const doNivel = p.aberto ? p.chamados.filter((c) => c.nivel === p.aberto!.nivel && !c.rascunho) : []
+  const ordem = [...p.chamados].sort((a, b) => peso(a) - peso(b) || ordemDeJogo(a, b))
   return (
     <aside className="painel-esq vidro" aria-label="Fila de chamados">
       <div className="painel-cab">
@@ -48,27 +58,7 @@ export function Fila(p: Props) {
           )
         })}
       </div>
-      {p.aberto && (
-        <div className="chat" aria-live="polite">
-          <div className="chat-cab">
-            <span className="avatar">{iniciais(p.aberto.usuario.nome)}</span>
-            <b style={{ fontSize: 12 }}>{p.aberto.usuario.nome} · {p.aberto.usuario.setor}</b>
-          </div>
-          {p.mensagens.map((m, i) => <div key={i} className="balao">“{m.texto}”</div>)}
-          {p.alerta && <div className="balao alerta">{p.alerta}</div>}
-        </div>
-      )}
-      <div className="progresso-cap">
-        <span className="rotulo">Capítulo {p.capitulo.numero}{p.aberto ? ` · nível ${p.aberto.nivel}` : ''}</span>
-        <div className="segmentos">
-          {(p.aberto ? doNivel : p.chamados.filter((c) => !c.rascunho)).map((c) => (
-            <i key={c.id} className={resolvido(c, p.progresso) ? 'feito' : p.aberto?.id === c.id ? 'agora' : ''} title={`#${c.id}`} />
-          ))}
-        </div>
-        <span style={{ fontSize: 11.5, color: 'var(--t2)' }}>
-          {p.chamados.filter((c) => resolvido(c, p.progresso)).length} de {p.chamados.filter((c) => !c.rascunho).length} chamados resolvidos
-        </span>
-      </div>
+      <ProgressoCapitulo capitulo={p.capitulo} chamados={p.chamados} progresso={p.progresso} aberto={p.aberto} />
     </aside>
   )
 }

@@ -1,19 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Fila } from './componentes/Fila'
+import { Fila, ProgressoCapitulo } from './componentes/Fila'
+import { Guia } from './componentes/Guia'
+import { Missao } from './componentes/Missao'
+import { Tour, type EtapaTour } from './componentes/Tour'
 import { Gaveta } from './componentes/Gaveta'
 import { Hud } from './componentes/Hud'
 import { Mapa } from './componentes/Mapa'
 import { BoasVindas, ProgressoModal, Resolvido } from './componentes/Modais'
 import { PainelDireito } from './componentes/PainelDireito'
 import { capitulo as achaCapitulo, chamadosDoCapitulo, conteudo, MINUTO_DE_JOGO_MS } from './dados/conteudo'
-import { bloqueio, disponibilidade as dispEmpresa, estadoDoServidor, porPrioridade, resolvido } from './dados/jogo'
+import { bloqueio, disponibilidade as dispEmpresa, estadoDoServidor, ordemDeJogo, resolvido } from './dados/jogo'
 import type { Chamado } from './dados/tipos'
+import { LeitorDeLinha, marcarPasso } from './dados/trilha'
 import { criarMotor, disponibilidade, type Disponibilidade } from './motor'
 import type { Criterio, Motor, RaioX } from './motor/tipos'
 import { calcularXp, carregar, registrar, salvar, type Progresso } from './progresso/progresso'
 
 const NOMES_DISTRO: Record<string, string> = { 'debian-12': 'Debian 12', 'rocky-9': 'Rocky 9', 'alpine-3.20': 'Alpine 3.20', 'ubuntu-24.04': 'Ubuntu 24.04' }
 const CHAVE_BOAS_VINDAS = 'plantao.boasvindas'
+
+const ETAPAS_TOUR: EtapaTour[] = [
+  { alvo: '.painel-esq', titulo: 'A fila de chamados', texto: 'Aqui chegam os pedidos de ajuda do pessoal da Acme Cloud. Cada chamado é um problema real para resolver no terminal. Rosa é urgente, âmbar pode esperar um pouco.' },
+  { alvo: '.no.incidente, .no.atencao', titulo: 'O servidor com problema pulsa', texto: 'O mapa mostra a infraestrutura da empresa. O servidor afetado acende e ganha um selo com o número do chamado. Clicar nele abre o terminal.' },
+  { alvo: '.painel-dir', titulo: 'Raio-X, mentor e verificação', texto: 'O raio-X mostra por dentro do servidor o que cada comando mudou. Embaixo ficam as dicas do mentor e os critérios. Quando terminar, clique em Verificar.' },
+  { alvo: '.hud-guia', titulo: 'O guia de cada capítulo', texto: 'Travou ou esqueceu um comando? O guia explica os conceitos e cada comando com um exemplo. Ele fica aberto até durante as provas.' },
+]
 
 function primeiroCapituloPendente(p: Progresso) {
   for (const c of conteudo.capitulos) if (chamadosDoCapitulo(c.numero).some((h) => !h.rascunho && !resolvido(h, p))) return c.numero
@@ -38,12 +49,30 @@ export default function App() {
   })
   const [fim, setFim] = useState<{ chamado: Chamado; xp: number; segundos: number; dicas: number }>()
   const [recemResolvido, setRecemResolvido] = useState<string>()
+  const [verFila, setVerFila] = useState(false)
+  const [guia, setGuia] = useState<number | 'jogar' | null>(null)
+  const [tour, setTour] = useState(false)
+  const [feitos, setFeitos] = useState<Record<number, number[]>>({})
 
   const inicioDoPlantao = useRef(Date.now())
   const inicios = useRef(new Map<number, number>())
   const snapshot = useRef<unknown>()
   const motorRef = useRef<Motor | null>(null)
   const espera = useRef<number>()
+  const abertoRef = useRef<Chamado>()
+
+  const leitor = useRef(
+    new LeitorDeLinha((linha) => {
+      const c = abertoRef.current
+      if (!c?.passos) return
+      setFeitos((f) => {
+        const atuais = new Set(f[c.id] ?? [])
+        const i = marcarPasso(c.passos!, atuais, linha)
+        if (i === null) return f
+        return { ...f, [c.id]: [...atuais, i] }
+      })
+    }),
+  )
 
   const cap = achaCapitulo(capNum)!
   const chamados = useMemo(() => chamadosDoCapitulo(capNum), [capNum])
@@ -61,6 +90,8 @@ export default function App() {
       motorRef.current = null
       setMotor(null)
       setAberto(c)
+      abertoRef.current = c
+      setVerFila(false)
       setGaveta(true)
       setCriterios([])
       setRaio({})
@@ -91,6 +122,19 @@ export default function App() {
     espera.current = window.setTimeout(async () => {
       if (motorRef.current) setRaio(await motorRef.current.raioX())
     }, 220)
+  }
+
+  const digitar = (comando: string) => {
+    if (!motorRef.current) return
+    setGaveta(true)
+    motorRef.current.escrever(comando)
+    leitor.current.receber(comando)
+    window.dispatchEvent(new Event('plantao:focar-terminal'))
+  }
+
+  const comecarPrimeiro = () => {
+    const c = [...chamados].sort(ordemDeJogo).find((h) => !resolvido(h, progresso) && !bloqueio(h, chamados, progresso))
+    if (c) abrir(c)
   }
 
   const dicasAbertas = aberto ? (progresso.dicasAbertas[aberto.id] ?? 0) : 0
@@ -132,7 +176,7 @@ export default function App() {
 
   const proximo = fim
     ? [...chamadosDoCapitulo(fim.chamado.capitulo)]
-        .sort(porPrioridade)
+        .sort(ordemDeJogo)
         .find((c) => c.id !== fim.chamado.id && !resolvido(c, progresso) && !bloqueio(c, chamadosDoCapitulo(c.capitulo), progresso))
     : undefined
 
@@ -140,13 +184,13 @@ export default function App() {
   useEffect(() => {
     const t = (e: KeyboardEvent) => {
       const digitando = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
-      if (e.key === 'Escape' && gaveta && !fim && !modalProgresso) setGaveta(false)
+      if (e.key === 'Escape' && gaveta && !fim && !modalProgresso && guia === null && !tour) setGaveta(false)
       else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) verificar()
       else if (e.key === '?' && !digitando && !(e.target as HTMLElement)?.closest?.('.xterm')) abrirDica()
     }
     window.addEventListener('keydown', t)
     return () => window.removeEventListener('keydown', t)
-  }, [gaveta, fim, modalProgresso, verificar, abrirDica])
+  }, [gaveta, fim, modalProgresso, guia, tour, verificar, abrirDica])
 
   // Tempo do chamado aberto: decide as mensagens do usuário, o SLA e a piora.
   const decorrido = aberto ? agora - (inicios.current.get(aberto.id) ?? agora) : 0
@@ -169,6 +213,7 @@ export default function App() {
           setCapNum(n)
           setGaveta(false)
           setAberto(undefined)
+          abertoRef.current = undefined
           motorRef.current?.encerrar()
           motorRef.current = null
           setMotor(null)
@@ -179,17 +224,27 @@ export default function App() {
         segundosDePlantao={(agora - inicioDoPlantao.current) / 1000}
         xp={progresso.xp}
         aoAbrirProgresso={() => setModalProgresso(true)}
+        aoAbrirGuia={() => setGuia(capNum)}
+        aoVerTour={() => { setGaveta(false); setTour(true) }}
       />
-      <Fila
-        capitulo={cap}
-        chamados={chamados}
-        progresso={progresso}
-        aberto={aberto}
-        slaRestante={slaRestante}
-        mensagens={mensagens}
-        alerta={piora ? `${piora.prioridade} · ${piora.mensagem}` : undefined}
-        aoAbrir={abrir}
-      />
+      {aberto && !verFila ? (
+        <aside className="painel-esq vidro" aria-label="Chamado aberto">
+          <Missao
+            chamado={aberto}
+            feitos={new Set(feitos[aberto.id] ?? [])}
+            resolvido={resolvido(aberto, progresso)}
+            slaRestante={slaRestante}
+            mensagens={mensagens}
+            alerta={piora ? `${piora.prioridade} · ${piora.mensagem}` : undefined}
+            aoVerFila={() => setVerFila(true)}
+            aoDigitar={digitar}
+            aoAbrirGuia={() => setGuia(aberto.capitulo)}
+          />
+          <ProgressoCapitulo capitulo={cap} chamados={chamados} progresso={progresso} aberto={aberto} />
+        </aside>
+      ) : (
+        <Fila capitulo={cap} chamados={chamados} progresso={progresso} aberto={aberto} slaRestante={slaRestante} aoAbrir={abrir} />
+      )}
       <Mapa capitulo={cap} chamados={chamados} progresso={progresso} selecionado={gaveta ? aberto?.servidor : undefined} recuado={gaveta} recemResolvido={recemResolvido} aoAbrirServidor={abrirServidor} />
       <PainelDireito
         servidor={aberto?.servidor}
@@ -201,6 +256,8 @@ export default function App() {
         podeVerificar={Boolean(motor)}
         aoVerificar={verificar}
         aoAbrirDica={abrirDica}
+        aoComecar={comecarPrimeiro}
+        aoComoJogar={() => setGuia('jogar')}
       />
       <Gaveta
         aberta={gaveta}
@@ -210,6 +267,7 @@ export default function App() {
         motor={motor}
         disponibilidade={disp}
         aoComando={aposComando}
+        aoDados={(d) => leitor.current.receber(d)}
         aoDesfazer={desfazer}
         aoAlternarCheia={() => setCheia(!cheia)}
         aoFechar={() => setGaveta(false)}
@@ -220,10 +278,13 @@ export default function App() {
           aoComecar={() => {
             try { localStorage.setItem(CHAVE_BOAS_VINDAS, '1') } catch { /* sem armazenamento */ }
             setBoasVindas(false)
+            setTour(true)
           }}
         />
       )}
       {fim && <Resolvido {...fim} aoFechar={() => setFim(undefined)} aoProximo={proximo ? () => { setFim(undefined); abrir(proximo) } : undefined} />}
+      {tour && <Tour etapas={ETAPAS_TOUR} textoFinal="Abrir o primeiro chamado" aoPular={() => setTour(false)} aoTerminar={() => { setTour(false); comecarPrimeiro() }} />}
+      {guia !== null && <Guia capitulos={conteudo.capitulos} inicial={guia} aoFechar={() => setGuia(null)} aoVerTour={() => { setGuia(null); setGaveta(false); setTour(true) }} />}
       {modalProgresso && <ProgressoModal progresso={progresso} aoTrocar={setProgresso} aoFechar={() => setModalProgresso(false)} />}
     </main>
   )

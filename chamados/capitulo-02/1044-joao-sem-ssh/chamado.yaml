@@ -6,6 +6,7 @@ sla_minutos: 120
 xp: 120
 habilidades: [armazenamento, inodes, ssh]
 servidor: bastion
+objetivo: Descobrir por que o joao não entra por SSH no bastion e resolver sem mexer na senha dele.
 rascunho: true
 maquina: { distro: debian-12, modo: navegador }
 usuario:

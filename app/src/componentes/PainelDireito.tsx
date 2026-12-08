@@ -12,6 +12,8 @@ interface Props {
   podeVerificar: boolean
   aoVerificar: () => void
   aoAbrirDica: () => void
+  aoComecar: () => void
+  aoComoJogar: () => void
 }
 
 const COR: Record<CamadaDisco['camada'], string> = {
@@ -107,6 +109,8 @@ export function PainelDireito(p: Props) {
             <li><span>3</span><div><b>Peça ajuda ao mentor</b> se travar. A primeira dica é grátis.</div></li>
             <li><span>4</span><div><b>Verifique</b> com <span className="kbd">Ctrl ↵</span>. Critérios verdes valem XP.</div></li>
           </ol>
+          <button className="botao principal" style={{ justifyContent: 'center', marginTop: 6 }} onClick={p.aoComecar}>Abrir o próximo chamado</button>
+          <button className="botao fantasma" style={{ justifyContent: 'center' }} onClick={p.aoComoJogar}>📖 Guia completo de como jogar</button>
         </>
       )}
       {p.chamado && atual === 'disco' && <Disco camadas={p.raio.disco!} />}

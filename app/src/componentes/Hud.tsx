@@ -13,6 +13,8 @@ interface Props {
   segundosDePlantao: number
   xp: number
   aoAbrirProgresso: () => void
+  aoAbrirGuia: () => void
+  aoVerTour: () => void
 }
 
 export function Hud(p: Props) {
@@ -31,6 +33,10 @@ export function Hud(p: Props) {
           </button>
         ))}
       </nav>
+      <div className="hud-ajuda">
+        <button className="botao pequeno hud-guia" onClick={p.aoAbrirGuia}>📖 Guia</button>
+        <button className="botao pequeno" onClick={p.aoVerTour} aria-label="Rever o tour" title="Rever o tour">?</button>
+      </div>
       <div style={{ flex: 1 }} />
       <div className="estatistica"><b>{p.servidores}</b><span>{p.servidores === 1 ? 'servidor' : 'servidores'}</span></div>
       <div className="estatistica"><b style={{ color: p.incidentes ? 'var(--rosa)' : 'var(--verde)' }}>{p.incidentes}</b><span>{p.incidentes === 1 ? 'incidente' : 'incidentes'}</span></div>

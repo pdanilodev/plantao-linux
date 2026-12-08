@@ -6,6 +6,21 @@ sla_minutos: 30
 xp: 220
 habilidades: [armazenamento, lvm, xfs, particoes]
 servidor: db-02
+objetivo: Fazer o espaço novo do disco sdb chegar até o /data, para o banco voltar a gravar.
+passos:
+  - texto: Confirme o problema no /data
+    comando: df -h /data
+    explica: df mostra o tamanho e o uso de cada sistema de arquivos.
+    quando: '^df'
+  - texto: Compare com o tamanho do disco
+    comando: lsblk /dev/sdb
+    explica: lsblk mostra o disco e as camadas em cima dele. Repare na diferença de tamanho.
+    quando: '^lsblk'
+  - texto: Leve o espaço até o volume e o sistema de arquivos
+    explica: Agora é com você. Siga o raio-X de baixo para cima e use o mentor se travar.
+    quando: '^(lvextend|xfs_growfs)'
+  - texto: Clique em Verificar solução
+    verificar: true
 maquina:
   distro: rocky-9
   modo: local

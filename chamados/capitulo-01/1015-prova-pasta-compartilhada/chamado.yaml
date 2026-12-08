@@ -7,6 +7,7 @@ xp: 150
 prova: true
 habilidades: [navegacao, find, mkdir, mv, curingas]
 servidor: garagem-01
+objetivo: Separar os 300 arquivos de /srv/bagunca em três pastas, pdf, planilhas (.ods e .csv) e imagens (.jpg e .png), sem perder nenhum.
 maquina: { distro: debian-12, modo: navegador }
 usuario:
   nome: Carla Mendes

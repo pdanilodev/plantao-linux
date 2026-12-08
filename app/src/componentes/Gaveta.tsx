@@ -14,6 +14,7 @@ interface Props {
   motor: Motor | null
   disponibilidade?: Disponibilidade
   aoComando: () => void
+  aoDados: (dados: string) => void
   aoDesfazer: () => void
   aoAlternarCheia: () => void
   aoFechar: () => void
@@ -59,15 +60,19 @@ export function Gaveta(p: Props) {
     })
     t.onData((d) => {
       props.current.motor?.escrever(d)
+      props.current.aoDados(d)
       if (d.includes('\r')) props.current.aoComando()
     })
     term.current = t
+    const focar = () => t.focus()
+    window.addEventListener('plantao:focar-terminal', focar)
     fit.current = f
     const obs = new ResizeObserver(() => {
       try { f.fit() } catch { /* ainda sem tamanho */ }
     })
     obs.observe(caixa.current)
     return () => {
+      window.removeEventListener('plantao:focar-terminal', focar)
       obs.disconnect()
       t.dispose()
     }

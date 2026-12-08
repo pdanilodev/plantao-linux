@@ -6,6 +6,25 @@ sla_minutos: 30
 xp: 80
 habilidades: [less, grep, head, tail]
 servidor: garagem-01
+objetivo: Salvar a primeira linha de ERRO do log /var/log/vendas/app.log no arquivo /home/rafael/primeiro-erro.txt.
+passos:
+  - texto: Veja o começo do log
+    comando: head /var/log/vendas/app.log
+    explica: head mostra as 10 primeiras linhas. O log tem 4.000, grande demais para ler inteiro.
+    quando: '^head'
+  - texto: Filtre só as linhas com ERRO
+    comando: grep ERRO /var/log/vendas/app.log
+    explica: grep mostra apenas as linhas que contêm a palavra procurada.
+    quando: '^grep'
+  - texto: Pegue só a primeira e salve no arquivo
+    comando: grep ERRO /var/log/vendas/app.log | head -n 1 > /home/rafael/primeiro-erro.txt
+    explica: O | passa a saída de um comando para o próximo. O > grava o resultado num arquivo.
+    quando: '>\s*/home/rafael'
+  - texto: Confira o arquivo
+    comando: cat /home/rafael/primeiro-erro.txt
+    quando: '^cat\s+/home/rafael'
+  - texto: Clique em Verificar solução
+    verificar: true
 maquina: { distro: debian-12, modo: navegador }
 usuario:
   nome: Rafael Souza

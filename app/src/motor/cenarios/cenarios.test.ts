@@ -99,3 +99,14 @@ describe('nível 1', () => {
     expect(tudoOk(c.verificar())).toBe(true)
   })
 })
+
+describe('motor de demonstração', () => {
+  it('guarda a saída até o terminal começar a ouvir', async () => {
+    const { MotorDemonstracao } = await import('../demonstracao')
+    const m = new MotorDemonstracao()
+    await m.iniciar({ id: 1011 } as never)
+    let recebido = ''
+    m.aoReceber((d) => (recebido += d))
+    expect(recebido).toContain('root@garagem-01')
+  })
+})

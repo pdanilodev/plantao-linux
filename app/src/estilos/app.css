@@ -278,3 +278,78 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--ciano)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- missão (chamado aberto) ---------- */
+.missao { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+.voltar { align-self: flex-start; border: 0; background: none; color: var(--t2); font-size: 12px; padding: 2px 0; }
+.voltar:hover { color: var(--ciano); }
+.missao-cab .linha1 { display: flex; align-items: center; gap: 6px; }
+.missao-cab .meta { font: 10.5px var(--mono); color: var(--t3); }
+.missao-cab h3 { margin: 6px 0 0; font-size: 15px; line-height: 20px; font-weight: 650; letter-spacing: -0.01em; }
+.rolagem { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; flex: 1; padding-right: 2px; }
+.objetivo { padding: 11px 12px; border-radius: 12px; background: rgba(79, 209, 255, 0.07); border: 1px solid rgba(79, 209, 255, 0.28); }
+.objetivo p { margin: 4px 0 0; font-size: 12.5px; line-height: 18px; color: var(--t1); }
+.trilha ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.trilha li { display: grid; grid-template-columns: 22px 1fr; gap: 9px; padding: 7px 8px; border-radius: 10px; font-size: 12.5px; line-height: 17px; color: var(--t3); }
+.trilha li .bolinha { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--borda-forte); display: grid; place-items: center; font: 600 10.5px var(--mono); }
+.trilha li.feito { color: var(--t2); }
+.trilha li.feito .texto { text-decoration: line-through; text-decoration-color: var(--t3); }
+.trilha li.feito .bolinha { border: 0; background: rgba(52, 224, 161, 0.18); color: var(--verde); }
+.trilha li.agora { background: rgba(255, 255, 255, 0.04); color: var(--t1); }
+.trilha li.agora .bolinha { border-color: var(--ciano); color: var(--ciano); box-shadow: 0 0 10px rgba(79, 209, 255, 0.4); }
+.trilha li.agora .texto { font-weight: 600; }
+.explica { margin-top: 4px; color: var(--t2); font-size: 12px; }
+.cmd { margin-top: 7px; display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 9px; border-radius: 9px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--borda-forte); }
+.cmd:hover { border-color: var(--ciano); }
+.cmd code { flex: 1; font: 11.5px var(--mono); color: var(--verde); word-break: break-all; }
+.cmd span { font: 600 10px var(--mono); color: var(--ciano); white-space: nowrap; }
+
+/* ---------- guia ---------- */
+.guia-veu { place-items: center; }
+.guia { width: min(980px, 94vw); height: min(720px, 90vh); display: grid; grid-template-columns: 230px 1fr; overflow: hidden; animation: surgir 0.4s var(--mola); padding: 0; }
+.guia-nav { display: flex; flex-direction: column; gap: 4px; padding: 18px 12px; border-right: 1px solid var(--borda); background: rgba(0, 0, 0, 0.2); }
+.guia-nav button { text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 9px; font-size: 13px; color: var(--t2); }
+.guia-nav button[aria-pressed='true'] { background: rgba(79, 209, 255, 0.12); color: var(--t1); font-weight: 600; }
+.guia-nav button .mono { color: var(--t3); font-size: 11px; margin-right: 4px; }
+.guia-nav .fechar { display: flex; justify-content: space-between; align-items: center; }
+.guia-conteudo { overflow-y: auto; padding: 28px 34px 40px; }
+.guia-corpo h2 { margin: 6px 0 8px; font-size: 26px; letter-spacing: -0.02em; }
+.guia-corpo h3 { margin: 26px 0 10px; font-size: 15px; }
+.guia-corpo p, .guia-corpo li { color: var(--t2); font-size: 13.5px; line-height: 21px; }
+.guia-corpo li b, .guia-corpo p b { color: var(--t1); }
+.guia-resumo { font-size: 15px !important; line-height: 23px !important; color: var(--t1) !important; max-width: 640px; }
+.guia-aprender { columns: 2; padding-left: 18px; margin: 0; }
+.guia-aprender li::marker { color: var(--ciano); }
+.guia-conceitos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.conceito { padding: 13px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--borda); }
+.conceito b { font-size: 13.5px; }
+.conceito p { margin: 5px 0 0; font-size: 12.5px !important; line-height: 19px !important; }
+.guia-grupo { margin-bottom: 18px; }
+.guia-grupo .rotulo { display: block; margin-bottom: 6px; }
+.guia-cmd { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--borda); }
+.guia-cmd .nome { font: 600 13px var(--mono); color: var(--ciano); }
+.guia-cmd p { margin: 0; font-size: 13px !important; line-height: 19px !important; }
+.guia-cmd .exemplo { display: inline-block; margin-top: 5px; font: 11.5px var(--mono); color: var(--verde); background: rgba(0, 0, 0, 0.3); padding: 3px 8px; border-radius: 6px; }
+.guia-cuidados { margin-top: 18px; padding: 13px 16px; border-radius: 12px; background: rgba(255, 92, 122, 0.07); border: 1px solid rgba(255, 92, 122, 0.3); }
+.guia-cuidados b { color: var(--rosa); }
+.guia-cuidados ul { margin: 6px 0 0; padding-left: 18px; }
+.guia-passos { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.guia-passo { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+.guia-passo > span { width: 30px; height: 30px; border-radius: 50%; background: var(--gradiente); color: #050913; display: grid; place-items: center; font: 700 12px var(--mono); }
+.guia-passo p { margin: 2px 0 0; }
+.guia-tabela td { padding: 5px 14px 5px 0; color: var(--t2); font-size: 13px; }
+
+/* ---------- tour ---------- */
+.tour { position: fixed; inset: 0; z-index: 30; }
+.tour-fundo { position: absolute; inset: 0; background: rgba(3, 6, 14, 0.7); }
+.tour-foco { position: absolute; border-radius: 20px; box-shadow: 0 0 0 9999px rgba(3, 6, 14, 0.72), 0 0 0 2px var(--ciano), 0 0 30px rgba(79, 209, 255, 0.5); transition: all 0.35s var(--mola); pointer-events: none; }
+.tour-cartao { position: absolute; padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: left 0.35s var(--mola), top 0.35s var(--mola); }
+.tour-cartao h3 { margin: 0; font-size: 16px; }
+.tour-cartao p { margin: 0; font-size: 13px; line-height: 19px; color: var(--t2); }
+.tour-acoes { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.tour-pontos { display: flex; gap: 5px; justify-content: center; margin-top: 4px; }
+.tour-pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--borda-forte); display: block; }
+.tour-pontos i.on { background: var(--ciano); width: 18px; border-radius: 3px; }
+
+/* ---------- botões do HUD ---------- */
+.hud-ajuda { display: flex; gap: 6px; }

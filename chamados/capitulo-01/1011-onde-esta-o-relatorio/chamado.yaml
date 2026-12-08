@@ -6,6 +6,29 @@ sla_minutos: 30
 xp: 60
 habilidades: [navegacao, find]
 servidor: garagem-01
+objetivo: Achar o relatório de vendas de novembro e deixar uma cópia em /home/marina, sem apagar o original.
+passos:
+  - texto: Veja em qual pasta você está
+    comando: pwd
+    explica: pwd mostra o caminho da pasta atual. No Linux, tudo começa na raiz, a pasta /.
+    quando: '^pwd'
+  - texto: Olhe o que tem na pasta compartilhada
+    comando: ls /srv/compartilhado
+    explica: ls lista o conteúdo de uma pasta. As pastas aparecem em azul.
+    quando: '^ls'
+  - texto: Procure o arquivo pelo nome
+    comando: find /srv/compartilhado -name "*novembro*"
+    explica: find vasculha a pasta e todas as subpastas. O asterisco quer dizer "qualquer coisa".
+    quando: '^find'
+  - texto: Copie o relatório certo para a pasta da Marina
+    comando: 'cp /srv/compartilhado/'
+    explica: Complete com o caminho que o find mostrou e termine com /home/marina/. Cuidado, existe um RASCUNHO com nome parecido.
+    quando: '^cp\s'
+  - texto: Confira se a cópia chegou
+    comando: ls /home/marina
+    quando: '^ls\s+/home/marina'
+  - texto: Clique em Verificar solução
+    verificar: true
 maquina: { distro: debian-12, modo: navegador }
 usuario:
   nome: Marina Costa

@@ -6,6 +6,20 @@ sla_minutos: 30
 xp: 70
 habilidades: [nano, vim]
 servidor: garagem-01
+objetivo: Trocar a data do aviso de manutenção de 10 para 14 de dezembro, sem mexer no resto da página.
+passos:
+  - texto: Leia o aviso
+    comando: cat /var/www/html/manutencao.html
+    quando: '^cat'
+  - texto: Troque a data no arquivo
+    comando: "sed -i 's/10 de dezembro/14 de dezembro/' /var/www/html/manutencao.html"
+    explica: No Linux real você usaria o nano ou o vim. Aqui, o sed troca um texto por outro direto no arquivo.
+    quando: '^(sed|nano|vim|vi)\s'
+  - texto: Confira a mudança
+    comando: cat /var/www/html/manutencao.html
+    quando: '^cat'
+  - texto: Clique em Verificar solução
+    verificar: true
 maquina: { distro: debian-12, modo: navegador }
 usuario:
   nome: Ana Lima

@@ -39,12 +39,20 @@ export class MotorDemonstracao implements Motor {
     this.emitir(this.cenario.boasVindas + '\r\n' + this.cenario.prompt())
   }
 
+  /** Saída que chegou antes de o terminal começar a ouvir. */
+  private pendente = ''
+
   aoReceber(fn: (d: string) => void) {
     this.ouvintes.add(fn)
+    if (this.pendente) {
+      fn(this.pendente)
+      this.pendente = ''
+    }
     return () => this.ouvintes.delete(fn)
   }
 
   private emitir(d: string) {
+    if (!this.ouvintes.size) this.pendente += d
     for (const fn of this.ouvintes) fn(d)
   }
 

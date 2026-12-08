@@ -1,0 +1,58 @@
+titulo: A garagem
+resumo: >
+  O primeiro contato com o terminal. Você aprende a andar pelas pastas, achar e mexer em arquivos,
+  ler logs e cuidar de usuários e serviços. É a base de todo o resto.
+aprender:
+  - Andar pelas pastas sem se perder
+  - Achar qualquer arquivo pelo nome
+  - Copiar, mover e organizar arquivos com curingas
+  - Ler arquivos grandes e filtrar o que interessa
+conceitos:
+  - nome: Tudo é arquivo, e tudo começa em /
+    texto: >
+      No Linux não existe C: nem D:. Existe uma única árvore de pastas que começa na raiz, escrita
+      como uma barra: /. Documentos de usuários ficam em /home, configurações em /etc, logs em
+      /var/log e dados de serviços costumam ficar em /srv.
+  - nome: Caminho absoluto e relativo
+    texto: >
+      Um caminho que começa com / é absoluto e vale de qualquer lugar: /srv/entrada. Sem a barra,
+      ele é relativo à pasta onde você está: se você está em /srv, "entrada" é o mesmo que
+      /srv/entrada. Dois pontos (..) sobem uma pasta, e ~ é a sua pasta pessoal.
+  - nome: Curingas
+    texto: >
+      O asterisco (*) quer dizer "qualquer coisa" e a interrogação (?) "um caractere qualquer".
+      contrato-*.pdf escolhe todos os PDFs que começam com "contrato-". Use ls com o curinga antes
+      de mv ou rm para ver o que vai ser atingido.
+  - nome: Encadear comandos
+    texto: >
+      O | (pipe) entrega a saída de um comando para o próximo: grep ERRO app.log | head -n 1.
+      O > grava a saída num arquivo, apagando o que havia nele. O >> acrescenta no fim.
+comandos:
+  - grupo: Andar pelas pastas
+    itens:
+      - { cmd: pwd, faz: Mostra a pasta onde você está., exemplo: pwd }
+      - { cmd: ls, faz: Lista o conteúdo de uma pasta. -l mostra detalhes, -a mostra os ocultos., exemplo: ls -l /srv }
+      - { cmd: cd, faz: Entra numa pasta. cd .. sobe uma, cd sozinho volta para casa., exemplo: cd /var/log }
+  - grupo: Achar e ler
+    itens:
+      - { cmd: find, faz: Procura arquivos e pastas pelo nome em todas as subpastas., exemplo: 'find /srv -name "*novembro*"' }
+      - { cmd: cat, faz: Mostra um arquivo inteiro. Bom para arquivos pequenos., exemplo: cat /etc/hostname }
+      - { cmd: head e tail, faz: Mostram o começo ou o fim de um arquivo. tail -f acompanha um log ao vivo., exemplo: tail -n 20 /var/log/syslog }
+      - { cmd: less, faz: Abre um arquivo grande para ler com as setas. q sai e / procura., exemplo: less /var/log/syslog }
+      - { cmd: grep, faz: Mostra só as linhas que contêm um texto., exemplo: grep ERRO app.log }
+      - { cmd: wc -l, faz: Conta linhas. Junto com grep, conta ocorrências., exemplo: grep ERRO app.log | wc -l }
+  - grupo: Mexer em arquivos
+    itens:
+      - { cmd: cp, faz: Copia. O original continua no lugar. -r copia pastas., exemplo: cp relatorio.pdf /home/marina/ }
+      - { cmd: mv, faz: Move ou renomeia. Aceita vários arquivos para uma pasta., exemplo: mv *.pdf pdf/ }
+      - { cmd: mkdir, faz: Cria pastas. -p cria também as do meio., exemplo: mkdir -p /srv/juridico/contratos }
+      - { cmd: rm, faz: Apaga. Não existe lixeira no terminal, então confira antes., exemplo: rm rascunho.txt }
+  - grupo: Editar
+    itens:
+      - { cmd: nano, faz: Editor simples. Ctrl+O salva, Ctrl+X sai., exemplo: nano /var/www/html/manutencao.html }
+      - { cmd: vim, faz: Editor poderoso. i edita, Esc para, :wq salva e sai., exemplo: vim /etc/hosts }
+      - { cmd: sed -i, faz: Troca um texto por outro direto no arquivo, sem abrir editor., exemplo: "sed -i 's/10 de/14 de/' aviso.html" }
+cuidados:
+  - Antes de rm ou mv com curinga, rode ls com o mesmo curinga para ver o que será atingido.
+  - O > apaga o conteúdo do arquivo de destino. Na dúvida, use >>.
+  - Nomes de arquivo diferenciam maiúsculas de minúsculas. Relatorio.pdf e relatorio.pdf são arquivos diferentes.

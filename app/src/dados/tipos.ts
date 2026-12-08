@@ -13,8 +13,24 @@ export interface Servidor {
   uso?: number
 }
 
+export interface GuiaComando {
+  cmd: string
+  faz: string
+  exemplo?: string
+}
+
+export interface Guia {
+  titulo: string
+  resumo: string
+  aprender: string[]
+  conceitos: { nome: string; texto: string }[]
+  comandos: { grupo: string; itens: GuiaComando[] }[]
+  cuidados?: string[]
+}
+
 export interface Capitulo {
   numero: number
+  guia?: Guia
   titulo: string
   descricao: string
   niveis: number[]
@@ -25,6 +41,17 @@ export interface Capitulo {
 export interface Mensagem {
   texto: string
   depois_de_minutos?: number
+}
+
+export interface Passo {
+  texto: string
+  /** Comando sugerido: um clique o digita no terminal. */
+  comando?: string
+  explica?: string
+  /** Expressão regular testada contra cada linha digitada; quando casa, o passo fica feito. */
+  quando?: string
+  /** Passo final: fica feito quando o chamado é resolvido. */
+  verificar?: boolean
 }
 
 export interface Dica {
@@ -47,6 +74,8 @@ export interface Chamado {
   maquina: { distro: string; modo: 'navegador' | 'local'; discos?: { nome: string; tamanho: string }[] }
   usuario: { nome: string; setor: string; mensagens: Mensagem[] }
   contexto?: string
+  objetivo?: string
+  passos?: Passo[]
   criterios: string[]
   dicas: Dica[]
   piora?: { aos_minutos: number; prioridade: Prioridade; mensagem: string }[]

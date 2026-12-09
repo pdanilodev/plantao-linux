@@ -26,6 +26,7 @@ export function Hud(p: Props) {
         <b>Acme Cloud</b>
         <span>Capítulo {p.capitulo.numero} · {p.capitulo.titulo}</span>
       </div>
+      <span className="selo-previa" title="Versão de prévia: as máquinas ainda são simuladas e só os comandos de cada cenário funcionam. O Linux real chega na próxima fase.">prévia</span>
       <nav className="capitulos" aria-label="Capítulos">
         {p.capitulos.map((c) => (
           <button key={c.numero} aria-pressed={c.numero === p.capitulo.numero} disabled={!p.capituloLiberado(c.numero)} onClick={() => p.aoTrocarCapitulo(c.numero)} title={c.titulo}>

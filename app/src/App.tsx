@@ -3,6 +3,7 @@ import { Fila, ProgressoCapitulo } from './componentes/Fila'
 import { Guia, type AbaGuia } from './componentes/Guia'
 import { Missao } from './componentes/Missao'
 import { Tour, type EtapaTour } from './componentes/Tour'
+import { TelaPequena } from './componentes/TelaPequena'
 import { Gaveta } from './componentes/Gaveta'
 import { Hud } from './componentes/Hud'
 import { Mapa } from './componentes/Mapa'
@@ -20,7 +21,7 @@ const NOMES_DISTRO: Record<string, string> = { 'debian-12': 'Debian 12', 'rocky-
 const CHAVE_BOAS_VINDAS = 'plantao.boasvindas'
 
 const ETAPAS_TOUR: EtapaTour[] = [
-  { alvo: '.painel-esq', titulo: 'A fila de chamados', texto: 'Aqui chegam os pedidos de ajuda do pessoal da Acme Cloud. Cada chamado é um problema real para resolver no terminal. Rosa é urgente, âmbar pode esperar um pouco.' },
+  { alvo: '.painel-esq', titulo: 'A fila de chamados', texto: 'Aqui chegam os pedidos de ajuda do pessoal da Acme Cloud. Cada chamado é um problema real para resolver no terminal. Vermelho é urgente, amarelo pode esperar um pouco e azul é tranquilo.' },
   { alvo: '.no.incidente, .no.atencao', titulo: 'O servidor com problema pulsa', texto: 'O mapa mostra a infraestrutura da empresa. O servidor afetado acende e ganha um selo com o número do chamado. Clicar nele abre o terminal.' },
   { alvo: '.painel-dir', titulo: 'Raio-X, mentor e verificação', texto: 'O raio-X mostra por dentro do servidor o que cada comando mudou. Embaixo ficam as dicas do mentor e os critérios. Quando terminar, clique em Verificar.' },
   { alvo: '.hud-guia', titulo: 'O guia de cada capítulo', texto: 'Travou ou esqueceu um comando? O guia explica os conceitos e cada comando com um exemplo. Ele fica aberto até durante as provas.' },
@@ -53,6 +54,8 @@ export default function App() {
   const [guia, setGuia] = useState<AbaGuia | null>(null)
   const [tour, setTour] = useState(false)
   const [feitos, setFeitos] = useState<Record<number, number[]>>({})
+  const [pequena, setPequena] = useState(() => window.matchMedia('(max-width: 1199px)').matches)
+  const [forcarMesa, setForcarMesa] = useState(false)
 
   const inicioDoPlantao = useRef(Date.now())
   const inicios = useRef(new Map<number, number>())
@@ -78,6 +81,15 @@ export default function App() {
   const chamados = useMemo(() => chamadosDoCapitulo(capNum), [capNum])
 
   useEffect(() => salvar(progresso), [progresso])
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 1199px)')
+    const t = () => setPequena(m.matches)
+    m.addEventListener('change', t)
+    return () => m.removeEventListener('change', t)
+  }, [])
+  useEffect(() => {
+    document.body.classList.toggle('rolavel', pequena && forcarMesa)
+  }, [pequena, forcarMesa])
   useEffect(() => {
     const t = setInterval(() => setAgora(Date.now()), 1000)
     return () => clearInterval(t)
@@ -201,6 +213,14 @@ export default function App() {
 
   const incidentes = cap.servidores.filter((s) => estadoDoServidor(s, chamados, progresso).estado === 'incidente').length
   const servidores = cap.servidores.filter((s) => s.tipo !== 'nuvem').length
+
+  if (pequena && !forcarMesa)
+    return (
+      <>
+        <TelaPequena aoAbrirGuia={() => setGuia('jogar')} aoContinuar={() => setForcarMesa(true)} />
+        {guia !== null && <Guia capitulos={conteudo.capitulos} chamados={conteudo.chamados} glossario={conteudo.glossario} resolvidos={new Set(Object.keys(progresso.resolvidos).map(Number))} aoAbrirChamado={() => setForcarMesa(true)} inicial={guia} aoFechar={() => setGuia(null)} aoVerTour={() => { setGuia(null); setForcarMesa(true); setTour(true) }} />}
+      </>
+    )
 
   return (
     <main className="palco">

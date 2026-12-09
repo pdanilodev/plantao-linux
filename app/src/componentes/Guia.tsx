@@ -61,7 +61,7 @@ function ComoJogar({ aoVerTour }: { aoVerTour: () => void }) {
       <p className="guia-resumo">Você é a pessoa de TI da Acme Cloud. Os problemas chegam como chamados, e você resolve cada um num terminal Linux, como no trabalho de verdade.</p>
       <div className="guia-passos">
         {[
-          ['Escolha um chamado', 'Na fila à esquerda, ou clicando no servidor que pulsa no mapa. Rosa é urgente; âmbar pode esperar um pouco.'],
+          ['Escolha um chamado', 'Na fila à esquerda, ou clicando no servidor que pulsa no mapa. Vermelho é urgente, amarelo pode esperar um pouco e azul é tranquilo.'],
           ['Leia a missão', 'O painel da esquerda mostra a conversa com quem pediu ajuda, o objetivo e, nos primeiros níveis, um passo a passo.'],
           ['Resolva no terminal', 'Digite os comandos e aperte Enter. O botão "digitar" escreve o comando sugerido para você conferir antes.'],
           ['Acompanhe o raio-X', 'À direita, ele mostra por dentro do servidor o que cada comando mudou.'],

@@ -2,8 +2,9 @@ numero: 1
 titulo: A garagem
 descricao: A Acme Cloud tem três pessoas, um servidor e nenhum processo. Você é a primeira pessoa de TI.
 niveis: [1, 2, 3]
+rede: { nome: escritório da garagem, faixa: 192.168.0.0/24 }
 servidores:
   - { id: internet, nome: internet, funcao: clientes, tipo: nuvem, x: 8, y: 30 }
-  - { id: garagem-01, nome: garagem-01, funcao: tudo ao mesmo tempo, distro: Debian 12, x: 46, y: 44, uso: 38 }
+  - { id: garagem-01, nome: garagem-01, funcao: "arquivos, site e e-mail", distro: Debian 12, ip: 192.168.0.10, x: 46, y: 40, uso: 38, cpu: 12, ram: 41, no_ar_dias: 213 }
 conexoes:
   - [internet, garagem-01]

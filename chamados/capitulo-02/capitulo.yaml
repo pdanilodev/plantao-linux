@@ -2,15 +2,16 @@ numero: 2
 titulo: Primeiros clientes
 descricao: Chegam os primeiros clientes pagantes. São 8 servidores, um banco de dados e muita pressa.
 niveis: [4, 5, 6]
+rede: { nome: rede interna da Acme, faixa: 10.0.1.0/24 }
 servidores:
-  - { id: internet, nome: internet, funcao: clientes, tipo: nuvem, x: 3, y: 12 }
-  - { id: lb-01, nome: lb-01, funcao: balanceador, distro: Alpine 3.20, x: 24, y: 12, uso: 22 }
-  - { id: web-01, nome: web-01, funcao: nginx, distro: Debian 12, x: 56, y: 4, uso: 81 }
-  - { id: web-02, nome: web-02, funcao: nginx, distro: Rocky 9, x: 56, y: 30, uso: 34 }
-  - { id: app-03, nome: app-03, funcao: api, distro: Debian 12, x: 38, y: 52, uso: 48 }
-  - { id: bastion, nome: bastion, funcao: acesso SSH, distro: Debian 12, x: 12, y: 62, uso: 12 }
-  - { id: db-02, nome: db-02, funcao: postgres, distro: Rocky 9, x: 68, y: 70, uso: 95 }
-  - { id: backup-01, nome: backup-01, funcao: réplica noturna, distro: Debian 12, x: 70, y: 96, uso: 41 }
+  - { id: internet, nome: internet, funcao: clientes, tipo: nuvem, x: 0, y: 2 }
+  - { id: lb-01, nome: lb-01, funcao: balanceador, distro: Alpine 3.20, ip: 10.0.1.5, cpu: 18, ram: 22, no_ar_dias: 96, x: 48, y: 2, uso: 22 }
+  - { id: web-01, nome: web-01, funcao: nginx, distro: Debian 12, ip: 10.0.1.21, cpu: 64, ram: 58, no_ar_dias: 41, x: 100, y: 0, uso: 81 }
+  - { id: web-02, nome: web-02, funcao: nginx, distro: Rocky 9, ip: 10.0.1.22, cpu: 31, ram: 44, no_ar_dias: 41, x: 100, y: 34, uso: 34 }
+  - { id: app-03, nome: app-03, funcao: api, distro: Debian 12, ip: 10.0.1.33, cpu: 47, ram: 71, no_ar_dias: 12, x: 48, y: 52, uso: 48 }
+  - { id: bastion, nome: bastion, funcao: acesso SSH, distro: Debian 12, ip: 10.0.1.2, cpu: 3, ram: 14, no_ar_dias: 188, x: 0, y: 56, uso: 12 }
+  - { id: db-02, nome: db-02, funcao: postgres, distro: Rocky 9, ip: 10.0.1.42, cpu: 38, ram: 82, no_ar_dias: 67, x: 100, y: 72, uso: 95 }
+  - { id: backup-01, nome: backup-01, funcao: réplica noturna, distro: Debian 12, ip: 10.0.1.50, cpu: 6, ram: 23, no_ar_dias: 67, x: 48, y: 100, uso: 41 }
 conexoes:
   - [internet, lb-01]
   - [lb-01, web-01]

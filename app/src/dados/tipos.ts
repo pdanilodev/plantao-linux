@@ -11,6 +11,16 @@ export interface Servidor {
   y: number
   /** Uso de disco em %, para a barra do nó. */
   uso?: number
+  /** Uso de CPU e de memória em %, e há quantos dias o servidor está no ar. */
+  cpu?: number
+  ram?: number
+  ip?: string
+  no_ar_dias?: number
+}
+
+export interface Rede {
+  nome: string
+  faixa: string
 }
 
 export interface GuiaComando {
@@ -34,6 +44,7 @@ export interface Capitulo {
   titulo: string
   descricao: string
   niveis: number[]
+  rede?: Rede
   servidores: Servidor[]
   conexoes: [string, string][]
 }

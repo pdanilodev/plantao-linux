@@ -48,7 +48,7 @@ Outros comandos, dentro de `app/`:
 
 | Parte | Estado |
 | --- | --- |
-| Interface Mapa Vivo: mapa, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
+| Interface Mapa Vivo: mapa com distro, IP, CPU, RAM e disco de cada servidor, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
 | Progresso local, exportar e importar arquivo, código de progresso | Pronto e testado |
 | Nível 1 (#1011 a #1015): cenários e verificações em shell | Prontos e testados num Linux real |
 | #1042, o disco que não cresce | Pronto no modo demonstração |

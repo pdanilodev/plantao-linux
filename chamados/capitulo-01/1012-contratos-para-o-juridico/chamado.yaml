@@ -1,0 +1,42 @@
+id: 1012
+titulo: Leve os contratos para o jurídico
+nivel: 1
+prioridade: P3
+sla_minutos: 30
+xp: 70
+habilidades: [mkdir, mv, curingas]
+servidor: garagem-01
+objetivo: Mover só os contratos de /srv/entrada para /srv/juridico/contratos, deixando os outros arquivos onde estão.
+passos:
+  - texto: Veja o que chegou na entrada
+    comando: ls /srv/entrada
+    explica: Repare que todos os contratos começam com "contrato-" e terminam com ".pdf".
+    quando: '^ls\s+/srv/entrada'
+  - texto: Crie a pasta do jurídico
+    comando: mkdir -p /srv/juridico/contratos
+    explica: mkdir cria pastas. O -p cria também as pastas do meio que ainda não existem.
+    quando: '^mkdir'
+  - texto: Mova todos os contratos de uma vez
+    comando: mv /srv/entrada/contrato-*.pdf /srv/juridico/contratos/
+    explica: O curinga contrato-*.pdf escolhe todos os arquivos com esse padrão. Os outros PDFs ficam.
+    quando: '^mv'
+  - texto: Confira as duas pastas
+    comando: ls /srv/juridico/contratos
+    quando: '^ls\s+/srv/juridico'
+  - texto: Clique em Verificar solução
+    verificar: true
+maquina: { distro: debian-12, modo: navegador }
+usuario:
+  nome: Paula Reis
+  setor: Jurídico
+  mensagens:
+    - texto: "Os contratos ficam caindo na pasta /srv/entrada misturados com tudo. Pode mandar só os contratos para /srv/juridico/contratos?"
+criterios:
+  - Pasta /srv/juridico/contratos existe
+  - Todos os contratos estão no jurídico
+  - Nenhum contrato ficou na entrada
+  - Os outros arquivos continuam na entrada
+dicas:
+  - { custo: 0, texto: "Liste a entrada e repare no padrão dos nomes dos contratos." }
+  - { custo: 10, texto: "Curingas escolhem vários arquivos de uma vez: contrato-*.pdf." }
+  - { custo: 25, texto: "mkdir -p /srv/juridico/contratos e mv /srv/entrada/contrato-*.pdf /srv/juridico/contratos/" }

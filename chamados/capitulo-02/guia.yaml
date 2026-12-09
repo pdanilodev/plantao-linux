@@ -1,0 +1,78 @@
+titulo: Primeiros clientes
+resumo: >
+  A empresa cresceu e os problemas também. Neste capítulo você cuida de disco e armazenamento,
+  pacotes em distros diferentes e rede. É o dia a dia de quem atende chamados de infraestrutura.
+aprender:
+  - Descobrir o que está enchendo o disco
+  - Entender as camadas de armazenamento, do disco ao sistema de arquivos
+  - Aumentar um volume LVM sem perder dados
+  - Criar swap e configurar a rotação de logs
+conceitos:
+  - nome: Um disco é uma pilha de camadas
+    texto: >
+      Em cima do disco físico (sdb) vem a partição (sdb1). No LVM, a partição vira um PV, os PVs
+      formam um VG, e do VG saem os volumes lógicos (LV). Por último vem o sistema de arquivos
+      (xfs ou ext4), que é o que aparece no df. Quando o disco cresce, cada camada precisa ser
+      avisada, de baixo para cima.
+  - nome: df e du respondem perguntas diferentes
+    texto: >
+      df mostra o tamanho e o uso de cada sistema de arquivos montado: "o /data está cheio?".
+      du mostra quanto cada pasta ocupa: "o que está enchendo?". Use os dois juntos.
+  - nome: xfs e ext4
+    texto: >
+      RHEL, Rocky e Fedora usam xfs por padrão. Ele cresce com xfs_growfs e nunca diminui. Debian e
+      Ubuntu costumam usar ext4, que cresce com resize2fs. Descubra qual é com df -T.
+  - nome: Espaço e inodes
+    texto: >
+      Cada arquivo ocupa um inode. Milhares de arquivos pequenos podem esgotar os inodes com espaço
+      sobrando, e aí nada mais é criado. df -i mostra os inodes.
+comandos:
+  - grupo: Investigar
+    itens:
+      - cmd: "df -h"
+        faz: "Uso de cada sistema de arquivos, em tamanhos legíveis. -T mostra o tipo."
+        exemplo: "df -h /data"
+      - cmd: "du -sh"
+        faz: "Quanto uma pasta ocupa. Com *, compara as subpastas."
+        exemplo: "du -sh /var/log/*"
+      - cmd: "lsblk"
+        faz: "Discos, partições e volumes, em árvore."
+        exemplo: "lsblk /dev/sdb"
+      - cmd: "df -i"
+        faz: "Uso de inodes."
+        exemplo: "df -i /home"
+  - grupo: Crescer um volume LVM
+    itens:
+      - cmd: "growpart"
+        faz: "Expande uma partição até o fim do disco. Recebe o disco e o número da partição."
+        exemplo: "growpart /dev/sdb 1"
+      - cmd: "pvresize"
+        faz: "Avisa o LVM que a partição cresceu."
+        exemplo: "pvresize /dev/sdb1"
+      - cmd: "pvs"
+        faz: "Mostra os PVs. vgs e lvs mostram as outras camadas."
+        exemplo: "vgs"
+      - cmd: "lvextend"
+        faz: "Aumenta um LV. -l +100%FREE usa todo o espaço livre, -r cresce o sistema de arquivos junto."
+        exemplo: "lvextend -r -l +100%FREE /dev/vg_data/lv_data"
+      - cmd: "xfs_growfs"
+        faz: "Cresce um sistema de arquivos xfs montado."
+        exemplo: "xfs_growfs /data"
+      - cmd: "resize2fs"
+        faz: "Cresce um sistema de arquivos ext4."
+        exemplo: "resize2fs /dev/vg_data/lv_data"
+  - grupo: Swap e logs
+    itens:
+      - cmd: "fallocate"
+        faz: "Cria um arquivo de tamanho fixo, base para um arquivo de swap."
+        exemplo: "fallocate -l 2G /swapfile"
+      - cmd: "mkswap e swapon"
+        faz: "Preparam e ligam o swap. Para valer no boot, entra no /etc/fstab."
+        exemplo: "mkswap /swapfile && swapon /swapfile"
+      - cmd: "logrotate"
+        faz: "Roda, comprime e apaga logs antigos conforme /etc/logrotate.d/."
+        exemplo: "logrotate -d /etc/logrotate.d/nginx"
+cuidados:
+  - Confira o disco com lsblk antes de growpart. Expandir a partição errada pode custar caro.
+  - Um xfs nunca diminui. Pense antes de dar todo o espaço livre para um volume só.
+  - Em produção, faça backup antes de mexer em disco.

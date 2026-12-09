@@ -1,0 +1,66 @@
+id: 1042
+titulo: Aumentaram o disco, mas o df não mudou
+nivel: 4
+prioridade: P1
+sla_minutos: 30
+xp: 220
+habilidades: [armazenamento, lvm, xfs, particoes]
+servidor: db-02
+objetivo: Fazer o espaço novo do disco sdb chegar até o /data, para o banco voltar a gravar.
+passos:
+  - texto: Confirme o problema no /data
+    comando: df -h /data
+    explica: df mostra o tamanho e o uso de cada sistema de arquivos.
+    quando: '^df'
+  - texto: Compare com o tamanho do disco
+    comando: lsblk /dev/sdb
+    explica: lsblk mostra o disco e as camadas em cima dele. Repare na diferença de tamanho.
+    quando: '^lsblk'
+  - texto: Leve o espaço até o volume e o sistema de arquivos
+    explica: Agora é com você. Siga o raio-X de baixo para cima e use o mentor se travar.
+    quando: '^(lvextend|xfs_growfs)'
+  - texto: Clique em Verificar solução
+    verificar: true
+maquina:
+  distro: rocky-9
+  modo: local
+  discos:
+    - { nome: sdb, tamanho: 40G }
+
+usuario:
+  nome: Marina Costa
+  setor: Financeiro
+  mensagens:
+    - texto: "O sistema de relatórios parou de salvar arquivo. Ninguém mexeu em nada, juro!"
+    - texto: "Ah, a TI aumentou o disco ontem. Isso ajuda?"
+      depois_de_minutos: 5
+
+contexto: >
+  O disco de dados do servidor de banco (sdb) foi aumentado de 20G para 40G
+  no hipervisor, mas o /data continua com 20G e está 95% cheio.
+
+criterios:
+  - Partição expandida
+  - PV redimensionado
+  - LV estendido
+  - /data com mais de 20% livre
+  - Dados do relatório preservados
+
+dicas:
+  - custo: 0
+    texto: Compare o tamanho do disco no lsblk com o tamanho do /data no df.
+  - custo: 10
+    texto: O espaço novo precisa atravessar cada camada, de baixo para cima - partição, PV, LV e sistema de arquivos.
+  - custo: 25
+    texto: growpart /dev/sdb 1, pvresize /dev/sdb1 e lvextend -r -l +100%FREE /dev/vg_data/lv_data. O xfs só cresce, nunca diminui.
+
+piora:
+  - aos_minutos: 15
+    prioridade: P0
+    mensagem: O gerente Ricardo entrou na conversa. O fechamento do mês depende desse relatório.
+
+aprendizado:
+  - Um disco é uma pilha de camadas, e cada uma precisa ser expandida.
+  - growpart expande a partição sem perder dados.
+  - lvextend -r estende o volume e o sistema de arquivos de uma vez.
+  - O xfs só cresce; o ext4 cresce com resize2fs.

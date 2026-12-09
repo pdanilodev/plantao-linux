@@ -1,0 +1,27 @@
+# Termos explicados em português simples. Aparecem na aba Glossário do guia.
+- { termo: Chamado, texto: "Um pedido de ajuda registrado, com prioridade e prazo. No trabalho também se diz ticket." }
+- { termo: SLA, texto: "O prazo combinado para resolver um chamado. A sigla vem de acordo de nível de serviço." }
+- { termo: Distro, texto: "Uma distribuição Linux: Debian, Rocky, Ubuntu, Alpine. Todas usam o mesmo kernel, mas mudam pacotes, ferramentas e configurações." }
+- { termo: Kernel, texto: "O núcleo do sistema. É ele que conversa com o hardware: disco, memória, rede." }
+- { termo: Root, texto: "O usuário administrador. Pode tudo no sistema, inclusive estragar tudo. Use com cuidado." }
+- { termo: Terminal, texto: "A janela onde você digita comandos. O programa que interpreta os comandos se chama shell, e o mais comum é o bash." }
+- { termo: Prompt, texto: "O texto antes do cursor, como root@garagem-01:~#. Ele mostra o usuário, o servidor e a pasta atual. O # indica root; $ indica um usuário comum." }
+- { termo: Caminho, texto: "O endereço de um arquivo ou pasta. Absoluto começa com / e vale de qualquer lugar; relativo parte da pasta atual." }
+- { termo: Curinga, texto: "Um símbolo que casa com vários nomes: * é qualquer coisa, ? é um caractere. contrato-*.pdf escolhe todos os contratos." }
+- { termo: Pipe, texto: "O símbolo |, que entrega a saída de um comando para o próximo: grep ERRO app.log | wc -l." }
+- { termo: Redirecionamento, texto: "O > grava a saída de um comando num arquivo, apagando o que havia nele. O >> acrescenta no fim." }
+- { termo: Permissões, texto: "Quem pode ler (r), escrever (w) e executar (x) um arquivo: o dono, o grupo e os outros." }
+- { termo: Processo, texto: "Um programa em execução. Cada um tem um número, o PID." }
+- { termo: Serviço, texto: "Um programa que roda em segundo plano, como um servidor web. No Linux moderno, quem cuida deles é o systemd." }
+- { termo: Partição, texto: "Um pedaço de um disco, tratado como se fosse um disco separado. sdb1 é a primeira partição do disco sdb." }
+- { termo: LVM, texto: "Uma camada entre o disco e o sistema de arquivos que permite juntar discos e aumentar volumes sem formatar." }
+- { termo: PV, texto: "Volume físico. É a partição entregue ao LVM." }
+- { termo: VG, texto: "Grupo de volumes. Junta um ou mais PVs num único conjunto de espaço." }
+- { termo: LV, texto: "Volume lógico. Um pedaço do VG que o sistema usa como se fosse um disco." }
+- { termo: Sistema de arquivos, texto: "O jeito de organizar arquivos dentro de uma partição ou volume. Os mais comuns são ext4 e xfs." }
+- { termo: Montar, texto: "Ligar um sistema de arquivos a uma pasta, como /data. O /etc/fstab diz o que montar no boot." }
+- { termo: Inode, texto: "O registro que descreve cada arquivo. Um disco pode ficar cheio de inodes mesmo com espaço sobrando." }
+- { termo: Swap, texto: "Espaço em disco usado como extensão da memória RAM. Evita travamentos, mas é bem mais lento." }
+- { termo: Log, texto: "Um arquivo onde programas registram o que fizeram e os erros que tiveram. Ficam quase sempre em /var/log." }
+- { termo: Snapshot, texto: "Uma foto do estado da máquina para onde dá para voltar. É o que o botão desfazer usa." }
+- { termo: Pós-mortem, texto: "O relato escrito depois de um incidente: o que aconteceu, por quê e o que muda para não repetir." }

@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run validar-chamados
+      - run: npm test
+      - run: npm run build
+  chamados:
+    runs-on: ubuntu-latest
+    container: debian:12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cenários do nível 1 quebram e a verificação falha
+        run: |
+          for d in chamados/capitulo-01/*/; do
+            sh "$d/quebrar.sh"
+            if sh "$d/verificar.sh"; then echo "::error::$d passou sem ser resolvido"; exit 1; fi
+          done

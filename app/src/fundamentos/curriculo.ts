@@ -9,6 +9,14 @@ import { aulaMontar } from './aulaMontar'
 import { aulaRaid } from './aulaRaid'
 import { aulaInstalacao } from './aulaInstalacao'
 import { aulaFhs } from './aulaFhs'
+import { aulaNavegar } from './aulaNavegar'
+import { aulaArquivos } from './aulaArquivos'
+import { aulaLerEditar } from './aulaLerEditar'
+import { aulaDocumentacao } from './aulaDocumentacao'
+import { aulaPipes } from './aulaPipes'
+import { aulaTexto } from './aulaTexto'
+import { aulaEncontrar } from './aulaEncontrar'
+import { aulaCompactacao } from './aulaCompactacao'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -45,14 +53,14 @@ export const MODULOS: Modulo[] = [
     numero: 2, id: 'terminal', titulo: 'O terminal',
     resumo: 'O Bash de verdade: andar, mexer em arquivos, ler, editar, combinar comandos e achar coisas.',
     itens: [
-      { id: 'bash-navegar', titulo: 'Andar pelo sistema', resumo: 'Os comandos que você usa cem vezes por dia.', topicos: ['caminho absoluto e relativo', 'ls, cd, pwd e o atalho ~', 'Tab, histórico e atalhos de teclado', 'o prompt: quem, onde e se é root'] },
-      { id: 'arquivos', titulo: 'Arquivos e curingas', resumo: 'Criar, copiar, mover e apagar sem medo.', topicos: ['cp, mv, rm, mkdir e touch', 'curingas: * ? e [ ]', 'rm -rf: o que pode dar errado', 'ls -l: tipo, tamanho e data'] },
-      { id: 'ler-editar', titulo: 'Ler e editar texto', resumo: 'Abrir um log gigante e editar uma configuração no servidor.', topicos: ['cat, less, head e tail -f', 'nano para o básico', 'vim: modos, salvar e sair', 'buscar e substituir no vim'] },
-      { id: 'documentacao', titulo: 'Documentação', resumo: 'Achar a resposta dentro da própria máquina, sem internet.', topicos: ['man e as seções do manual', 'ler uma página de man sem se perder', '--help', 'apropos: achar o comando certo', '/usr/share/doc'] },
-      { id: 'pipes', titulo: 'Redirecionamento e pipes', resumo: 'Juntar comandos pequenos para responder perguntas grandes.', topicos: ['entrada, saída e saída de erro', '>, >> e 2>', 'o pipe |', 'sort, uniq, wc, cut', 'tee e xargs'] },
-      { id: 'texto', titulo: 'Texto com grep, sed e awk', resumo: 'Tirar a informação certa de um log de milhares de linhas.', topicos: ['grep com expressões regulares', 'sed: trocar texto em arquivos', 'awk: pegar colunas e somar', 'contar erros por hora num log real'] },
-      { id: 'encontrar', titulo: 'Encontrar arquivos', resumo: 'Onde está aquele arquivo, e quem mexeu nele.', topicos: ['find por nome, tamanho, data e dono', 'find com -exec', 'locate', 'which, whereis e type', 'grep -r dentro de arquivos'] },
-      { id: 'compactacao', titulo: 'Compactação', resumo: 'Empacotar, comprimir e abrir .tar.gz e companhia.', topicos: ['empacotar x comprimir', 'tar: criar, listar e extrair', 'gzip, xz e zstd', 'zip e unzip'] },
+      pronta(aulaNavegar),
+      pronta(aulaArquivos),
+      pronta(aulaLerEditar),
+      pronta(aulaDocumentacao),
+      pronta(aulaPipes),
+      pronta(aulaTexto),
+      pronta(aulaEncontrar),
+      pronta(aulaCompactacao),
     ],
   },
   {

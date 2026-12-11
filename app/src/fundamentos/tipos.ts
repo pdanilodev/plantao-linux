@@ -27,6 +27,8 @@ export interface Pratica {
   tarefas: { texto: string; comando: string; combina: RegExp }[]
   /** Interpreta uma linha. Recebe o estado da sessão para lembrar coisas (estar conectado, por exemplo). */
   executar: (linha: string, estado: Record<string, unknown>) => Resposta
+  /** Completa a linha com o Tab, se o terminal souber. */
+  completar?: (linha: string, estado: Record<string, unknown>) => string
 }
 
 /** Um diagnóstico guiado: um sintoma real e, a cada etapa, a escolha do próximo comando. */

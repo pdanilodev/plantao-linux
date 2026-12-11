@@ -72,7 +72,10 @@ export function MiniTerminal({ pratica, aoTarefas }: { pratica: Pratica; aoTaref
               aria-label="Digite um comando"
               onChange={(e) => setEntrada(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') rodar(entrada)
+                if (e.key === 'Tab') {
+                  e.preventDefault()
+                  if (pratica.completar) setEntrada(pratica.completar(entrada, estado.current))
+                } else if (e.key === 'Enter') rodar(entrada)
                 else if (e.key === 'ArrowUp' && historico.current.length) {
                   e.preventDefault()
                   posHist.current = posHist.current < 0 ? historico.current.length - 1 : Math.max(0, posHist.current - 1)
@@ -101,7 +104,7 @@ export function MiniTerminal({ pratica, aoTarefas }: { pratica: Pratica; aoTaref
             </span>
           </button>
         ))}
-        <p className="pratica-nota">Clique numa tarefa para colocar o comando no terminal, depois aperte Enter. Setas ↑ e ↓ trazem os comandos anteriores.</p>
+        <p className="pratica-nota">Clique numa tarefa para colocar o comando no terminal, depois aperte Enter. Setas ↑ e ↓ trazem os comandos anteriores{pratica.completar ? ', o Tab completa nomes de arquivos e comandos, e qualquer combinação de comandos funciona, não só as tarefas' : ''}.</p>
       </div>
     </div>
   )

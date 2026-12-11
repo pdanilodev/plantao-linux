@@ -27,7 +27,7 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Prontas: distros, SSH, boot, partições, LVM, expandir disco/memória/CPU em VM, disco cheio
 - [x] Módulo 1 completo: distros, instalação, SSH, FHS
 - [x] Módulo 6 completo: partições, criar e montar, LVM, expandir VM, disco cheio, RAID
-- [ ] Módulo 2: o terminal
+- [x] Módulo 2: o terminal (8 aulas, com um shell simulado de verdade: pipes, grep, sed, awk, find, tar)
 - [ ] Módulos 3 a 5, 7 a 9
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 

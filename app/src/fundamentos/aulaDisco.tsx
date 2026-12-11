@@ -280,7 +280,7 @@ function Fstab() {
         {CAMPOS.map((c, k) => <button key={k} className={i === k ? 'ativa' : ''} onClick={() => setI(k)} onMouseEnter={() => setI(k)}>{c.txt}</button>)}
       </div>
       <p className="anatomia-texto">{CAMPOS[i].texto}</p>
-      <p className="vis-nota alerta">Um UUID errado aqui e o servidor cai em modo de emergência no próximo boot (aula 3). Antes de reiniciar, teste com <code>sudo mount -a</code>: se não der erro, o fstab está bom.</p>
+      <p className="vis-nota alerta">Um UUID errado aqui e o servidor cai em modo de emergência no próximo boot (veja a aula sobre o boot). Antes de reiniciar, teste com <code>sudo mount -a</code>: se não der erro, o fstab está bom.</p>
     </div>
   )
 }

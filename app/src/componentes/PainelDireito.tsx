@@ -106,8 +106,8 @@ export function PainelDireito(p: Props) {
           <ol className="passos">
             <li><span>1</span><div><b>Escolha um chamado</b> na fila ou clique no servidor que pulsa no mapa.</div></li>
             <li><span>2</span><div><b>Resolva no terminal.</b> O raio-X mostra o efeito de cada comando.</div></li>
-            <li><span>3</span><div><b>Peça ajuda ao mentor</b> se travar. A primeira dica é grátis.</div></li>
-            <li><span>4</span><div><b>Verifique</b> com <span className="kbd">Ctrl ↵</span>. Critérios verdes valem XP.</div></li>
+            <li><span>3</span><div><b>Peça ajuda ao mentor</b> se travar. São três dicas, da mais leve à mais direta.</div></li>
+            <li><span>4</span><div><b>Verifique</b> com <span className="kbd">Ctrl ↵</span>. Quando todos os critérios ficam verdes, o chamado está resolvido.</div></li>
           </ol>
           <button className="botao principal" style={{ justifyContent: 'center', marginTop: 6 }} onClick={p.aoComecar}>Abrir o próximo chamado</button>
           <button className="botao fantasma" style={{ justifyContent: 'center' }} onClick={p.aoComoJogar}>📖 Guia completo de como jogar</button>
@@ -129,7 +129,7 @@ export function PainelDireito(p: Props) {
               <div key={i} className="dica fechada">
                 <span className="pilula p-cinza">{nome}</span>
                 <span style={{ flex: 1 }}>{proxima ? 'Disponível' : 'Abra a anterior primeiro'}</span>
-                {proxima && <button className="botao pequeno" onClick={p.aoAbrirDica}>{d.custo ? `−${d.custo} XP` : 'grátis'}</button>}
+                {proxima && <button className="botao pequeno" onClick={p.aoAbrirDica}>Abrir</button>}
               </div>
             )
           })}

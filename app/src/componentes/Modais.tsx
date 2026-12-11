@@ -18,7 +18,7 @@ function Veu({ children, aoFechar }: { children: ReactNode; aoFechar?: () => voi
   )
 }
 
-export function BoasVindas({ aoComecar, fundamentos }: { aoComecar: () => void; fundamentos?: boolean }) {
+export function BoasVindas({ aoComecar }: { aoComecar: () => void }) {
   return (
     <Veu>
       <div className="modal vidro boas-vindas">
@@ -26,27 +26,24 @@ export function BoasVindas({ aoComecar, fundamentos }: { aoComecar: () => void; 
         <h1>plantão<span>.linux</span></h1>
         <p style={{ fontSize: 15, lineHeight: '23px', maxWidth: 460 }}>
           Você acaba de entrar como a primeira pessoa de TI da <b style={{ color: 'var(--t1)' }}>Acme Cloud</b>.{' '}
-          {fundamentos
-            ? 'Antes do primeiro chamado, quatro aulas curtas e interativas: distros, SSH, boot e partições. Depois, os chamados aparecem no mapa.'
-            : 'Os chamados vão aparecer no mapa. Clique no servidor, resolva no terminal e verifique.'}
+          Os chamados vão aparecer no mapa. Clique no servidor, resolva no terminal e verifique. Se algum assunto for novo, a <a href="#/aprender" style={{ color: 'var(--ciano)' }}>trilha de aulas</a> explica.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
           <span className="pilula p-ciano">sem conta</span><span className="pilula p-violeta">sem instalar nada</span><span className="pilula p-verde">progresso salvo no navegador</span>
         </div>
-        <button className="botao principal" style={{ padding: '11px 22px', fontSize: 14 }} onClick={aoComecar}>{fundamentos ? 'Começar pelos fundamentos' : 'Começar plantão'}</button>
+        <button className="botao principal" style={{ padding: '11px 22px', fontSize: 14 }} onClick={aoComecar}>Começar plantão</button>
       </div>
     </Veu>
   )
 }
 
-export function Resolvido(p: { chamado: Chamado; xp: number; segundos: number; dicas: number; aoProximo?: () => void; aoFechar: () => void }) {
+export function Resolvido(p: { chamado: Chamado; segundos: number; dicas: number; aoProximo?: () => void; aoFechar: () => void }) {
   return (
     <Veu aoFechar={p.aoFechar}>
       <div className="modal vidro" style={{ textAlign: 'center' }}>
         <div className="selo-ok"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="m6 12.5 4 4L18 8" stroke="#5FC48A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
         <h2>#{p.chamado.id} resolvido em {relogio(p.segundos)}</h2>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <span className="pilula p-ciano">+{p.xp} XP</span>
           <span className="pilula p-verde">{p.chamado.criterios.length} de {p.chamado.criterios.length} critérios</span>
           <span className="pilula p-violeta">{p.dicas ? `${p.dicas} ${p.dicas === 1 ? 'dica' : 'dicas'}` : 'sem dicas'}</span>
         </div>
@@ -71,6 +68,7 @@ export function ProgressoModal(p: { progresso: Progresso; aoTrocar: (novo: Progr
   const [copiado, setCopiado] = useState(false)
   const codigo = codificar(p.progresso)
   const resolvidos = Object.keys(p.progresso.resolvidos).length
+  const aulas = Object.keys(p.progresso.aulas ?? {}).length
 
   const baixar = () => {
     const url = URL.createObjectURL(new Blob([paraArquivo(p.progresso)], { type: 'application/json' }))
@@ -102,7 +100,7 @@ export function ProgressoModal(p: { progresso: Progresso; aoTrocar: (novo: Progr
     <Veu aoFechar={p.aoFechar}>
       <div className="modal vidro">
         <h2>Seu progresso</h2>
-        <p>{p.progresso.xp} XP e {resolvidos} {resolvidos === 1 ? 'chamado resolvido' : 'chamados resolvidos'}. Fica salvo só neste navegador. Para continuar em outro computador, use o arquivo ou o código.</p>
+        <p>{aulas} {aulas === 1 ? 'aula concluída' : 'aulas concluídas'} e {resolvidos} {resolvidos === 1 ? 'chamado resolvido' : 'chamados resolvidos'}. Fica salvo só neste navegador. Para continuar em outro computador, use o arquivo ou o código.</p>
         <span className="rotulo">Código de progresso</span>
         <div style={{ display: 'flex', gap: 8 }}>
           <input type="text" readOnly value={codigo} aria-label="Código de progresso" onFocus={(e) => e.target.select()} />

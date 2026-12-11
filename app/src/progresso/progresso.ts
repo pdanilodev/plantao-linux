@@ -14,7 +14,7 @@ export interface Progresso {
   xp: number
   resolvidos: Record<number, Resolucao>
   dicasAbertas: Record<number, number>
-  /** Aulas de fundamentos concluídas: id da aula e o XP ganho. */
+  /** Aulas da trilha concluídas: id da aula e quando (segundos desde 1970). */
   aulas?: Record<string, number>
 }
 
@@ -40,10 +40,10 @@ export function registrar(p: Progresso, id: number, r: Resolucao): Progresso {
   return { ...p, xp: p.xp + r.xp, resolvidos: { ...p.resolvidos, [id]: r } }
 }
 
-/** Registra uma aula de fundamentos concluída. Refazer a aula não soma XP de novo. */
-export function concluirAula(p: Progresso, id: string, xp: number): Progresso {
+/** Marca uma aula da trilha como concluída. Refazer não muda nada. */
+export function concluirAula(p: Progresso, id: string, em = Date.now()): Progresso {
   if (p.aulas?.[id] !== undefined) return p
-  return { ...p, xp: p.xp + xp, aulas: { ...(p.aulas ?? {}), [id]: xp } }
+  return { ...p, aulas: { ...(p.aulas ?? {}), [id]: Math.round(em / 1000) } }
 }
 
 // ---------- código de progresso ----------

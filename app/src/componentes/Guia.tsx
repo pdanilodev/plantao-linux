@@ -65,16 +65,16 @@ function ComoJogar({ aoVerTour }: { aoVerTour: () => void }) {
           ['Leia a missão', 'O painel da esquerda mostra a conversa com quem pediu ajuda, o objetivo e, nos primeiros níveis, um passo a passo.'],
           ['Resolva no terminal', 'Digite os comandos e aperte Enter. O botão "digitar" escreve o comando sugerido para você conferir antes.'],
           ['Acompanhe o raio-X', 'À direita, ele mostra por dentro do servidor o que cada comando mudou.'],
-          ['Verifique', 'Clique em "Verificar solução" ou aperte Ctrl + Enter. Critérios verdes valem XP.'],
+          ['Verifique', 'Clique em "Verificar solução" ou aperte Ctrl + Enter. Quando todos ficam verdes, o chamado está resolvido.'],
         ].map(([t, d], i) => (
           <div key={t} className="guia-passo"><span>{i + 1}</span><div><b>{t}</b><p>{d}</p></div></div>
         ))}
       </div>
       <h3>Quando travar</h3>
       <div className="guia-conceitos">
-        <div className="conceito"><b>Mentor</b><p>À direita, abaixo do raio-X. A primeira dica é grátis; as outras custam XP.</p></div>
+        <div className="conceito"><b>Mentor</b><p>À direita, abaixo do raio-X. São três dicas, da mais leve à mais direta: abra só o que precisar.</p></div>
         <div className="conceito"><b>Guia do capítulo</b><p>Cada comando explicado com um exemplo que dá para copiar ou digitar no terminal.</p></div>
-        <div className="conceito"><b>Desfazer</b><p>No topo do terminal. Volta a máquina ao estado do começo do chamado, sem perder XP.</p></div>
+        <div className="conceito"><b>Desfazer</b><p>No topo do terminal. Volta a máquina ao estado do começo do chamado, sem perder o que já foi resolvido.</p></div>
         <div className="conceito"><b>ajuda</b><p>Digitada no terminal, lista os comandos disponíveis no modo demonstração.</p></div>
       </div>
       <h3>Atalhos</h3>
@@ -86,7 +86,7 @@ function ComoJogar({ aoVerTour }: { aoVerTour: () => void }) {
         <tr><td><span className="kbd">Ctrl</span> + <span className="kbd">C</span></td><td>No terminal, cancela a linha</td></tr>
       </tbody></table>
       <h3>Seu progresso</h3>
-      <p>Fica salvo neste navegador, sem conta. Para continuar em outro computador, clique no seu nível, no canto de cima, e copie o código de progresso.</p>
+      <p>Fica salvo neste navegador, sem conta. Para continuar em outro computador, clique em "Meu progresso", no canto de cima, e copie o código de progresso.</p>
       <button className="botao" onClick={aoVerTour}>Rever o tour da tela</button>
     </div>
   )

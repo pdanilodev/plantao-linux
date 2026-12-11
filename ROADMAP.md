@@ -13,6 +13,20 @@ Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao l
 - [x] Documentação v0.3 em PDF
 - [x] Interface do jogo (app/) com modo demonstração
 - [x] Capítulo 0, Fundamentos: distros, SSH, boot e partições/LVM em aulas interativas
+
+## A trilha de aulas
+
+O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/fundamentos/curriculo.ts): 39 aulas em 7 módulos (primeiros passos, como o sistema liga, armazenamento, o terminal, administração, redes e serviços).
+
+- [x] **Etapa 1:** página de início, trilha em 7 módulos com o roteiro de cada aula, progresso sem XP nem níveis, layout para notebook
+- [ ] **Etapa 2:** escrever as aulas que faltam, módulo por módulo, no padrão das quatro primeiras (visual interativo, terminal de prática e teste)
+  - [ ] Módulo 1: instalação, FHS
+  - [ ] Módulo 2: systemd
+  - [ ] Módulo 3: criar e montar, LVM a fundo, RAID
+  - [ ] Módulo 4: o terminal (9 aulas)
+  - [ ] Módulo 5: administração (6 aulas)
+  - [ ] Módulo 6: redes, DNS, DHCP, NTP, firewall
+  - [ ] Módulo 7: serviços (9 aulas)
 - [ ] Telas: mapa de progresso e replay
 
 **Você aprende:** LVM, sistemas de arquivos, diferenças entre distros.

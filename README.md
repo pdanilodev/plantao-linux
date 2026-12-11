@@ -21,7 +21,7 @@ O **plantão.linux** é um simulador aberto e gratuito. Você vira a pessoa de T
 
 Não tem videoaula, múltipla escolha nem conta para criar.
 
-- **Uma trilha de aulas em 7 módulos:** do que é uma distro até os serviços de rede, cada aula com um visual que se mexe, um terminal de prática e um teste rápido. Sem pontos nem níveis: só o que você já concluiu.
+- **Uma trilha de 52 aulas em 9 módulos:** do que é uma distro até os serviços de rede. Toda aula segue o mesmo roteiro: visuais que você mexe, Debian e Rocky lado a lado, um diagnóstico guiado de um problema real ("como quebra"), terminal de prática, cola e teste. Sem pontos nem níveis.
 - **Uma história em 12 níveis**, de "onde está o relatório?" até o grande incidente das 3 da manhã.
 - **Várias distros de propósito:** Debian, Rocky, Alpine e outras.
 - **Raio-X:** um painel que desenha o que cada comando muda por dentro do sistema.
@@ -49,8 +49,8 @@ Outros comandos, dentro de `app/`:
 
 | Parte | Estado |
 | --- | --- |
-| Página de início e trilha em 7 módulos com o roteiro de todas as aulas | Pronta |
-| Aulas prontas: distros, boot, partições e LVM, SSH | 4 de 39 ([roteiro](ROADMAP.md)) |
+| Página de início e trilha em 9 módulos com o roteiro de todas as aulas | Pronta |
+| Aulas prontas: distros, SSH, boot, partições, LVM, expandir disco/memória/CPU em VM, disco cheio | 7 de 52 ([roteiro](ROADMAP.md)) |
 | Interface Mapa Vivo: mapa com distro, IP, CPU, RAM e disco de cada servidor, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
 | Progresso local, exportar e importar arquivo, código de progresso | Pronto e testado |
 | Nível 1 (#1011 a #1015): cenários e verificações em shell | Prontos e testados num Linux real |

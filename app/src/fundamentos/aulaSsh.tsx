@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Classificar } from './Interativos'
 import type { Aula } from './tipos'
 
 // ---------- rede: IP e porta ----------
@@ -254,10 +255,90 @@ export const aulaSsh: Aula = {
     { id: 'rede', titulo: 'IP e porta', conteudo: (<><p>Para falar com um servidor, você precisa de duas coisas: o endereço da máquina e a porta do serviço. Passe o mouse nas portas do servidor.</p><Rede /></>) },
     { id: 'anatomia', titulo: 'O comando ssh', conteudo: (<><p>SSH é o jeito padrão de abrir um terminal em outra máquina pela rede, com tudo criptografado. Clique em cada parte do comando.</p><Anatomia /></>) },
     { id: 'conexao', titulo: 'O que acontece ao conectar', conteudo: (<><p>Entre apertar Enter e ver o prompt do servidor acontecem cinco coisas. Toque a animação ou avance passo a passo.</p><Conexao /></>) },
+    {
+      id: 'erros', titulo: 'Leia o erro',
+      conteudo: (
+        <>
+          <p>Quando o ssh falha, a mensagem já diz em que camada está o problema. Saber ler isso economiza meia hora de chamado. Para cada erro, escolha a causa mais provável.</p>
+          <Classificar
+            instrucao="Qual é a causa mais provável de cada mensagem?"
+            grupos={[
+              { id: 'servico', nome: 'sshd parado ou outra porta', cor: '#F2C14E' },
+              { id: 'firewall', nome: 'firewall ou rede', cor: '#F0453A' },
+              { id: 'chave', nome: 'usuário ou chave', cor: '#7DA3C8' },
+              { id: 'mudou', nome: 'servidor mudou', cor: '#FF6B1A' },
+              { id: 'nome', nome: 'nome (DNS)', cor: '#5FC48A' },
+            ]}
+            itens={[
+              { texto: 'Connection refused', grupo: 'servico', explica: 'A máquina respondeu "não tem ninguém aqui": chegou nela, mas nada escuta na porta 22. O sshd está parado ou foi movido para outra porta.' },
+              { texto: 'Connection timed out', grupo: 'firewall', explica: 'Ninguém respondeu: algo no caminho descarta os pacotes, ou a máquina está desligada.' },
+              { texto: 'No route to host', grupo: 'firewall', explica: 'Rede fora, ou um firewall que recusa ativamente. O firewalld do Rocky responde assim quando a porta não está liberada.' },
+              { texto: 'Permission denied (publickey)', grupo: 'chave', explica: 'A conexão funcionou; a autenticação não. Usuário errado, chave não cadastrada no authorized_keys ou permissões erradas no ~/.ssh.' },
+              { texto: 'REMOTE HOST IDENTIFICATION HAS CHANGED!', grupo: 'mudou', explica: 'A chave do servidor não é a que você guardou no known_hosts. Pode ser reinstalação, ou alguém no meio do caminho. Confirme antes de apagar a linha com ssh-keygen -R.' },
+              { texto: 'Could not resolve hostname web-02', grupo: 'nome', explica: 'O nome não virou IP. Teste com o IP direto e olhe o DNS ou o /etc/hosts.' },
+            ]}
+          />
+        </>
+      ),
+    },
     { id: 'chave', titulo: 'Senha ou chave', conteudo: (<><p>Há dois jeitos de provar quem você é. Em servidor de produção, o certo é a chave.</p><SenhaChave /><p className="vis-nota">No capítulo 2, os servidores internos só aceitam conexão vinda do <b>bastion</b>, uma máquina de entrada. Para pular por ele num comando só: <code>ssh -J voce@bastion marina@10.0.1.33</code>.</p></>) },
   ],
   pratica,
+  diferencas: [
+    ['Pacote do servidor', 'openssh-server', 'openssh-server'],
+    ['Nome do serviço', 'ssh', 'sshd'],
+    ['Configuração', '/etc/ssh/sshd_config', '/etc/ssh/sshd_config'],
+    ['Log de logins', '/var/log/auth.log', '/var/log/secure'],
+    ['Liberar no firewall', 'sudo ufw allow ssh', 'sudo firewall-cmd --permanent --add-service=ssh'],
+  ],
+  investigacoes: [
+    {
+      titulo: 'Ninguém consegue entrar no web-02',
+      sintoma: 'Desde a manutenção de ontem, o ssh para o web-02 dá "No route to host". O site está no ar normalmente.',
+      quem: 'time de desenvolvimento',
+      etapas: [
+        {
+          pergunta: 'O site responde, então a máquina está ligada. O que você testa primeiro?',
+          opcoes: [
+            { cmd: 'ping -c 3 10.0.1.22', saida: '64 bytes from 10.0.1.22: icmp_seq=1 ttl=64 time=0.41 ms\n64 bytes from 10.0.1.22: icmp_seq=2 ttl=64 time=0.38 ms\n3 packets transmitted, 3 received, 0% packet loss', nota: 'A rede até a máquina funciona. O problema é com a porta 22, não com o caminho.', certa: true },
+            { cmd: 'ssh-keygen -R 10.0.1.22', saida: '# Host 10.0.1.22 found: line 14\n/home/voce/.ssh/known_hosts updated.', nota: 'Isso apaga a chave guardada do servidor. Só ajuda quando o erro é "IDENTIFICATION HAS CHANGED".' },
+            { cmd: 'ssh root@10.0.1.22', saida: 'ssh: connect to host 10.0.1.22 port 22: No route to host', nota: 'Trocar o usuário não muda nada: a conexão nem chega na etapa de usuário.' },
+          ],
+        },
+        {
+          pergunta: 'Pelo console da VM você entrou no web-02 (um Rocky 9). O que olhar?',
+          opcoes: [
+            { cmd: 'sudo systemctl status sshd', saida: '● sshd.service - OpenSSH server daemon\n     Active: active (running) since Mon 09:02:11', nota: 'O sshd está rodando. Se estivesse parado, o erro seria "Connection refused".' },
+            { cmd: 'sudo firewall-cmd --list-services', saida: 'cockpit dhcpv6-client http https', nota: 'O ssh não está na lista. O firewalld recusa a conexão, e é por isso que aparece "No route to host".', certa: true },
+            { cmd: 'cat /etc/ssh/sshd_config', saida: '#Port 22\nPermitRootLogin no\nPasswordAuthentication no', nota: 'Porta padrão, sem nada estranho. O sshd não é o problema.' },
+          ],
+        },
+        {
+          pergunta: 'Como liberar o ssh de um jeito que sobreviva ao próximo reboot?',
+          opcoes: [
+            { cmd: 'sudo firewall-cmd --add-service=ssh', saida: 'success', nota: 'Funciona agora, mas some no próximo reload ou reboot: foi assim que a regra se perdeu na manutenção de ontem.' },
+            { cmd: 'sudo firewall-cmd --permanent --add-service=ssh && sudo firewall-cmd --reload', saida: 'success\nsuccess', nota: 'Grava na configuração permanente e recarrega. Agora vale hoje e depois de reiniciar.', certa: true },
+            { cmd: 'sudo systemctl stop firewalld', saida: '', nota: 'Desligar o firewall inteiro resolve o ssh e expõe todo o resto.' },
+          ],
+        },
+      ],
+      causa: 'Na manutenção, as regras do firewalld foram recarregadas e a liberação do ssh, feita sem --permanent, se perdeu. O firewalld passou a recusar a porta 22.',
+      solucao: ['sudo firewall-cmd --list-services', 'sudo firewall-cmd --permanent --add-service=ssh', 'sudo firewall-cmd --reload'],
+    },
+  ],
+  cola: [
+    ['ssh usuario@host', 'entrar'],
+    ['ssh -p 2222 usuario@host', 'entrar numa porta diferente'],
+    ['ssh -v usuario@host', 'mostrar cada etapa da conexão (ótimo para diagnóstico)'],
+    ['ssh-keygen -t ed25519', 'criar seu par de chaves'],
+    ['ssh-copy-id usuario@host', 'mandar a chave pública para o servidor'],
+    ['ssh-keygen -R host', 'esquecer a chave guardada de um servidor'],
+    ['ssh -J voce@bastion usuario@10.0.1.33', 'pular por uma máquina de entrada'],
+    ['nc -zv host 22', 'testar se a porta responde'],
+    ['sudo ss -tlnp | grep :22', 'no servidor: quem escuta na porta 22'],
+  ],
   quiz: [
+    { texto: 'O ssh responde "Connection refused". Qual a causa mais provável?', opcoes: ['Firewall descartando pacotes', 'Chave errada', 'O sshd parado ou escutando em outra porta', 'DNS'], certa: 2, explica: 'Refused quer dizer que a máquina respondeu, mas ninguém escuta na porta. Firewall que descarta dá timeout; chave errada dá Permission denied.' },
     { texto: 'No comando ssh marina@192.168.0.10, quem é marina?', opcoes: ['O nome do servidor', 'O usuário dentro do servidor', 'O seu usuário no notebook', 'A senha'], certa: 1, explica: 'O que vem antes do @ é o usuário com que você entra no servidor.' },
     { texto: 'Em que porta o SSH escuta, por padrão?', opcoes: ['80', '443', '22', '3389'], certa: 2, explica: '22. A 80 e a 443 são de sites; a 3389 é a área de trabalho remota do Windows.' },
     { texto: 'Para entrar com chave, onde fica a chave pública?', opcoes: ['No ~/.ssh/authorized_keys do servidor', 'No ~/.ssh/known_hosts do notebook', 'No /etc/passwd', 'Em lugar nenhum: só a privada é usada'], certa: 0, explica: 'A pública vai para o authorized_keys do usuário no servidor. O known_hosts guarda as chaves dos servidores em que você já confiou.' },

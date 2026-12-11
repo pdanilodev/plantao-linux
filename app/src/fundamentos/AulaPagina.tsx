@@ -3,6 +3,7 @@ import { link } from '../rotas'
 import { aulaSeguinte, itemPorId, MODULOS } from './curriculo'
 import { MiniTerminal } from './MiniTerminal'
 import { Quiz } from './Quiz'
+import { AntesDaAula, Cola, DebianRocky, Investigacao } from './Interativos'
 
 interface Props {
   id: string
@@ -36,9 +37,13 @@ export function AulaPagina({ id, concluida, aoConcluir }: Props) {
   const modulo = item.modulo
   const posicao = modulo.itens.findIndex((x) => x.id === id) + 1
   const seguinte = aulaSeguinte(id)
+  // Toda aula segue o mesmo roteiro: conteúdo, diferenças entre famílias, como quebra, prática, cola e teste.
   const secoes = [
     ...aula.secoes.filter((s) => s.conteudo !== null),
+    ...(aula.diferencas ? [{ id: 'debian-rocky', titulo: 'Debian e Rocky', conteudo: null }] : []),
+    ...(aula.investigacoes ? [{ id: 'quebra', titulo: 'Como quebra', conteudo: null }] : []),
     { id: 'pratica', titulo: 'Pratique no terminal', conteudo: null },
+    ...(aula.cola ? [{ id: 'cola', titulo: 'Cola da aula', conteudo: null }] : []),
     { id: 'quiz', titulo: 'Teste rápido', conteudo: null },
   ]
   const s = secoes[i]
@@ -69,9 +74,25 @@ export function AulaPagina({ id, concluida, aoConcluir }: Props) {
 
       <div className="aula-corpo" ref={corpo}>
         <div className="aula-conteudo">
+          {i === 0 && aula.antes && <AntesDaAula ids={aula.antes} titulo={(x) => itemPorId(x)?.titulo} />}
           <div className="rotulo">{i + 1} de {secoes.length}</div>
           <h1>{s.titulo}</h1>
-          {s.id === 'pratica' ? (
+          {s.id === 'debian-rocky' ? (
+            <>
+              <p>O que muda nesta aula de uma família para outra. Na Acme você encontra as duas: Debian na garagem, Rocky no banco de dados.</p>
+              <DebianRocky linhas={aula.diferencas!} />
+            </>
+          ) : s.id === 'quebra' ? (
+            <>
+              <p>É assim que o assunto aparece num chamado: com um sintoma, não com o nome do comando. Escolha o que investigar a cada etapa. Os caminhos errados também mostram o que você veria, para ajudar a entender por que não levam à causa.</p>
+              {aula.investigacoes!.map((c) => <Investigacao key={c.titulo} caso={c} />)}
+            </>
+          ) : s.id === 'cola' ? (
+            <>
+              <p>Os comandos da aula num lugar só. Clique num comando para copiar.</p>
+              <Cola itens={aula.cola!} titulo={aula.titulo} />
+            </>
+          ) : s.id === 'pratica' ? (
             <>
               <p>Agora no teclado. Este terminal responde aos comandos da aula como uma máquina de verdade responderia. As tarefas ao lado se marcam sozinhas quando você acerta o comando.</p>
               <MiniTerminal pratica={aula.pratica} aoTarefas={setTarefas} />

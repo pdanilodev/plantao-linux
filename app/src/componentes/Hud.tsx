@@ -15,6 +15,7 @@ interface Props {
   aoAbrirProgresso: () => void
   aoAbrirGuia: () => void
   aoVerTour: () => void
+  fundamentos?: boolean
 }
 
 export function Hud(p: Props) {
@@ -24,10 +25,11 @@ export function Hud(p: Props) {
       <img src="./favicon.svg" width="32" height="32" alt="" style={{ flex: "none" }} />
       <div className="hud-titulo">
         <b>Acme Cloud</b>
-        <span>Capítulo {p.capitulo.numero} · {p.capitulo.titulo}</span>
+        <span>{p.fundamentos ? 'Capítulo 0 · Fundamentos' : `Capítulo ${p.capitulo.numero} · ${p.capitulo.titulo}`}</span>
       </div>
       <span className="selo-previa" title="Versão de prévia: as máquinas ainda são simuladas e só os comandos de cada cenário funcionam. O Linux real chega na próxima fase.">prévia</span>
       <nav className="capitulos" aria-label="Capítulos">
+        <button aria-pressed={p.fundamentos} onClick={() => p.aoTrocarCapitulo(0)} title="Aulas de fundamentos: distros, SSH, boot e partições">Fundamentos</button>
         {p.capitulos.map((c) => (
           <button key={c.numero} aria-pressed={c.numero === p.capitulo.numero} disabled={!p.capituloLiberado(c.numero)} onClick={() => p.aoTrocarCapitulo(c.numero)} title={c.titulo}>
             Cap. {c.numero}
@@ -39,9 +41,11 @@ export function Hud(p: Props) {
         <button className="botao pequeno" onClick={p.aoVerTour} aria-label="Rever o tour" title="Rever o tour">?</button>
       </div>
       <div style={{ flex: 1 }} />
+      {!p.fundamentos && <>
       <div className="estatistica"><b>{p.servidores}</b><span>{p.servidores === 1 ? 'servidor' : 'servidores'}</span></div>
       <div className="estatistica"><b style={{ color: p.incidentes ? 'var(--rosa)' : 'var(--verde)' }}>{p.incidentes}</b><span>{p.incidentes === 1 ? 'incidente' : 'incidentes'}</span></div>
       <div className="estatistica"><b style={{ color: 'var(--verde)' }}>{p.disponibilidade.toFixed(1).replace('.', ',')}%</b><span>disponibilidade</span></div>
+      </>}
       <div className="estatistica"><b>{relogio(p.segundosDePlantao)}</b><span>de plantão</span></div>
       <button className="nivel" onClick={p.aoAbrirProgresso} title="Progresso: exportar, importar e código">
         <div>

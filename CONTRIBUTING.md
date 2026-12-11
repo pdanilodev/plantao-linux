@@ -6,7 +6,8 @@ Obrigado por querer ajudar! O guia completo está na [documentação](docs/plant
 
 1. **Contar um problema real.** Abra uma issue com um problema que você resolveu: o sintoma, a distro e como achou a causa.
 2. **Escrever um chamado.** Siga o [formato de chamado](docs/formato-de-chamado.md) e use os chamados do nível 1 como exemplo.
-3. **Construir o projeto.** Interface, raio-X, imagens do v86 e testes.
+3. **Melhorar uma aula de fundamentos.** As aulas ficam em `app/src/fundamentos/`, uma por arquivo: texto, visual, comandos do terminal de prática e perguntas do teste. Uma pergunta nova ou um comando a mais no terminal já ajuda.
+4. **Construir o projeto.** Interface, raio-X, imagens do v86 e testes.
 
 ## Antes de abrir um pull request
 

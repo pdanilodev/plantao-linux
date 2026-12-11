@@ -21,6 +21,7 @@ O **plantão.linux** é um simulador aberto e gratuito. Você vira a pessoa de T
 
 Não tem videoaula, múltipla escolha nem conta para criar.
 
+- **Fundamentos antes do plantão:** quatro aulas interativas sobre distros, SSH, o processo de boot e partições com LVM, cada uma com visual que se mexe, terminal de prática e teste rápido.
 - **Uma história em 12 níveis**, de "onde está o relatório?" até o grande incidente das 3 da manhã.
 - **Várias distros de propósito:** Debian, Rocky, Alpine e outras.
 - **Raio-X:** um painel que desenha o que cada comando muda por dentro do sistema.
@@ -48,6 +49,7 @@ Outros comandos, dentro de `app/`:
 
 | Parte | Estado |
 | --- | --- |
+| Capítulo 0, Fundamentos: aulas de distros, SSH, boot e partições/LVM, com laboratório de disco, terminal de prática e teste | Pronto |
 | Interface Mapa Vivo: mapa com distro, IP, CPU, RAM e disco de cada servidor, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
 | Progresso local, exportar e importar arquivo, código de progresso | Pronto e testado |
 | Nível 1 (#1011 a #1015): cenários e verificações em shell | Prontos e testados num Linux real |
@@ -65,6 +67,7 @@ plantao-linux/
 ├── app/          # o site: React + TypeScript + Vite + xterm.js
 │   └── src/
 │       ├── componentes/   # Hud, Mapa, Fila, PainelDireito, Gaveta, Modais
+│       ├── fundamentos/   # capítulo 0: as quatro aulas, terminal de prática e teste
 │       ├── motor/         # motores de terminal: demonstração e v86
 │       ├── progresso/     # salvar, exportar, código de progresso
 │       └── dados/         # tipos, leitura dos chamados, regras do jogo

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { VAZIO, calcularXp, codificar, decodificar, deArquivo, nivelDe, paraArquivo, registrar } from './progresso'
+import { VAZIO, calcularXp, codificar, concluirAula, decodificar, deArquivo, nivelDe, paraArquivo, registrar } from './progresso'
 
 const comDois = registrar(registrar(VAZIO, 1011, { em: 1765100000000, segundos: 312, dicas: 1, xp: 50 }), 1042, {
   em: 1765110000000, segundos: 660, dicas: 0, xp: 220,
@@ -29,6 +29,12 @@ describe('progresso', () => {
     const de = decodificar(codigo)
     expect(de.xp).toBe(270)
     expect(de.resolvidos[1042]).toEqual({ em: 1765110000000, segundos: 660, dicas: 0, xp: 220 })
+  })
+
+  it('aula de fundamentos soma XP uma vez e viaja no código', () => {
+    const p = concluirAula(concluirAula(comDois, 'boot', 40), 'boot', 40)
+    expect(p.xp).toBe(310)
+    expect(decodificar(codificar(p)).aulas).toEqual({ boot: 40 })
   })
 
   it('recusa código digitado errado', () => {

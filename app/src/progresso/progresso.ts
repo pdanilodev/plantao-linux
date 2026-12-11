@@ -14,9 +14,11 @@ export interface Progresso {
   xp: number
   resolvidos: Record<number, Resolucao>
   dicasAbertas: Record<number, number>
+  /** Aulas de fundamentos concluídas: id da aula e o XP ganho. */
+  aulas?: Record<string, number>
 }
 
-export const VAZIO: Progresso = { versao: 1, xp: 0, resolvidos: {}, dicasAbertas: {} }
+export const VAZIO: Progresso = { versao: 1, xp: 0, resolvidos: {}, dicasAbertas: {}, aulas: {} }
 
 /** XP necessário para chegar a cada nível. O nível 1 começa em 0. */
 export const XP_POR_NIVEL = 300
@@ -38,6 +40,12 @@ export function registrar(p: Progresso, id: number, r: Resolucao): Progresso {
   return { ...p, xp: p.xp + r.xp, resolvidos: { ...p.resolvidos, [id]: r } }
 }
 
+/** Registra uma aula de fundamentos concluída. Refazer a aula não soma XP de novo. */
+export function concluirAula(p: Progresso, id: string, xp: number): Progresso {
+  if (p.aulas?.[id] !== undefined) return p
+  return { ...p, xp: p.xp + xp, aulas: { ...(p.aulas ?? {}), [id]: xp } }
+}
+
 // ---------- código de progresso ----------
 // Formato: PL1-<dados em base64url>-<verificação>. Curto o bastante para copiar e colar.
 
@@ -54,6 +62,7 @@ export function codificar(p: Progresso): string {
   const compacto = {
     x: p.xp,
     r: Object.entries(p.resolvidos).map(([id, r]) => [Number(id), r.segundos, r.dicas, r.xp, Math.round(r.em / 1000)]),
+    ...(p.aulas && Object.keys(p.aulas).length ? { a: p.aulas } : {}),
   }
   const dados = b64(JSON.stringify(compacto))
   return `PL1-${dados}-${soma(dados)}`
@@ -63,10 +72,10 @@ export function decodificar(codigo: string): Progresso {
   const m = codigo.trim().match(/^PL1-([A-Za-z0-9_-]+)-([0-9A-Z]{2})$/)
   if (!m) throw new Error('Esse código não parece um código de progresso do plantão.')
   if (soma(m[1]) !== m[2]) throw new Error('O código está incompleto ou foi digitado errado.')
-  const c = JSON.parse(deb64(m[1])) as { x: number; r: [number, number, number, number, number][] }
+  const c = JSON.parse(deb64(m[1])) as { x: number; r: [number, number, number, number, number][]; a?: Record<string, number> }
   const resolvidos: Record<number, Resolucao> = {}
   for (const [id, segundos, dicas, xp, em] of c.r) resolvidos[id] = { segundos, dicas, xp, em: em * 1000 }
-  return { versao: 1, xp: c.x, resolvidos, dicasAbertas: {} }
+  return { versao: 1, xp: c.x, resolvidos, dicasAbertas: {}, aulas: c.a ?? {} }
 }
 
 // ---------- arquivo e armazenamento ----------

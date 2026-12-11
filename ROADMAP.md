@@ -12,6 +12,7 @@ Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao l
 - [x] Design system escolhido: Mapa Vivo
 - [x] Documentação v0.3 em PDF
 - [x] Interface do jogo (app/) com modo demonstração
+- [x] Capítulo 0, Fundamentos: distros, SSH, boot e partições/LVM em aulas interativas
 - [ ] Telas: mapa de progresso e replay
 
 **Você aprende:** LVM, sistemas de arquivos, diferenças entre distros.

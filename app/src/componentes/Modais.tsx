@@ -18,19 +18,22 @@ function Veu({ children, aoFechar }: { children: ReactNode; aoFechar?: () => voi
   )
 }
 
-export function BoasVindas({ aoComecar }: { aoComecar: () => void }) {
+export function BoasVindas({ aoComecar, fundamentos }: { aoComecar: () => void; fundamentos?: boolean }) {
   return (
     <Veu>
       <div className="modal vidro boas-vindas">
         <img src="./favicon.svg" width="72" height="72" alt="" />
         <h1>plantão<span>.linux</span></h1>
         <p style={{ fontSize: 15, lineHeight: '23px', maxWidth: 460 }}>
-          Você acaba de entrar como a primeira pessoa de TI da <b style={{ color: 'var(--t1)' }}>Acme Cloud</b>. Os chamados vão aparecer no mapa. Clique no servidor, resolva no terminal e verifique.
+          Você acaba de entrar como a primeira pessoa de TI da <b style={{ color: 'var(--t1)' }}>Acme Cloud</b>.{' '}
+          {fundamentos
+            ? 'Antes do primeiro chamado, quatro aulas curtas e interativas: distros, SSH, boot e partições. Depois, os chamados aparecem no mapa.'
+            : 'Os chamados vão aparecer no mapa. Clique no servidor, resolva no terminal e verifique.'}
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
           <span className="pilula p-ciano">sem conta</span><span className="pilula p-violeta">sem instalar nada</span><span className="pilula p-verde">progresso salvo no navegador</span>
         </div>
-        <button className="botao principal" style={{ padding: '11px 22px', fontSize: 14 }} onClick={aoComecar}>Começar plantão</button>
+        <button className="botao principal" style={{ padding: '11px 22px', fontSize: 14 }} onClick={aoComecar}>{fundamentos ? 'Começar pelos fundamentos' : 'Começar plantão'}</button>
       </div>
     </Veu>
   )

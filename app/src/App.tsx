@@ -15,16 +15,12 @@ import type { Chamado } from './dados/tipos'
 import { LeitorDeLinha, marcarPasso } from './dados/trilha'
 import { criarMotor, disponibilidade, type Disponibilidade } from './motor'
 import type { Criterio, Motor, RaioX } from './motor/tipos'
-import { calcularXp, carregar, concluirAula, registrar, salvar, type Progresso } from './progresso/progresso'
-import { Fundamentos } from './fundamentos/Fundamentos'
-import type { Capitulo } from './dados/tipos'
+import { calcularXp, carregar, registrar, salvar, type Progresso } from './progresso/progresso'
 
 const NOMES_DISTRO: Record<string, string> = { 'debian-12': 'Debian 12', 'rocky-9': 'Rocky 9', 'alpine-3.20': 'Alpine 3.20', 'ubuntu-24.04': 'Ubuntu 24.04' }
 const CHAVE_BOAS_VINDAS = 'plantao.boasvindas'
 const CHAVE_TOUR = 'plantao.tour'
 
-/** O capítulo 0 não tem mapa nem chamados: são as aulas de fundamentos. */
-const CAP_FUNDAMENTOS: Capitulo = { numero: 0, titulo: 'Fundamentos', descricao: 'Antes do plantão', niveis: [], servidores: [], conexoes: [] }
 
 const lembrar = (chave: string) => {
   try { localStorage.setItem(chave, '1') } catch { /* sem armazenamento */ }
@@ -41,8 +37,6 @@ const ETAPAS_TOUR: EtapaTour[] = [
 ]
 
 function primeiroCapituloPendente(p: Progresso) {
-  // Quem ainda não fez nada começa pelos fundamentos.
-  if (!Object.keys(p.resolvidos).length && !Object.keys(p.aulas ?? {}).length) return 0
   for (const c of conteudo.capitulos) if (chamadosDoCapitulo(c.numero).some((h) => !h.rascunho && !resolvido(h, p))) return c.numero
   return conteudo.capitulos[0]?.numero ?? 1
 }
@@ -63,13 +57,13 @@ export default function App() {
   const [boasVindas, setBoasVindas] = useState(() => {
     try { return !localStorage.getItem(CHAVE_BOAS_VINDAS) } catch { return true }
   })
-  const [fim, setFim] = useState<{ chamado: Chamado; xp: number; segundos: number; dicas: number }>()
+  const [fim, setFim] = useState<{ chamado: Chamado; segundos: number; dicas: number }>()
   const [recemResolvido, setRecemResolvido] = useState<string>()
   const [verFila, setVerFila] = useState(false)
   const [guia, setGuia] = useState<AbaGuia | null>(null)
   const [tour, setTour] = useState(false)
   const [feitos, setFeitos] = useState<Record<number, number[]>>({})
-  const [pequena, setPequena] = useState(() => window.matchMedia('(max-width: 1199px)').matches)
+  const [pequena, setPequena] = useState(() => window.matchMedia('(max-width: 1023px)').matches)
   const [forcarMesa, setForcarMesa] = useState(false)
 
   const inicioDoPlantao = useRef(Date.now())
@@ -92,12 +86,12 @@ export default function App() {
     }),
   )
 
-  const cap = capNum === 0 ? CAP_FUNDAMENTOS : achaCapitulo(capNum)!
+  const cap = achaCapitulo(capNum)!
   const chamados = useMemo(() => chamadosDoCapitulo(capNum), [capNum])
 
   useEffect(() => salvar(progresso), [progresso])
   useEffect(() => {
-    const m = window.matchMedia('(max-width: 1199px)')
+    const m = window.matchMedia('(max-width: 1023px)')
     const t = () => setPequena(m.matches)
     m.addEventListener('change', t)
     return () => m.removeEventListener('change', t)
@@ -206,7 +200,7 @@ export default function App() {
     setCheia(false)
     setRecemResolvido(aberto.servidor)
     setTimeout(() => setRecemResolvido(undefined), 2600)
-    setTimeout(() => setFim({ chamado: aberto, xp, segundos, dicas: usadas }), 700)
+    setTimeout(() => setFim({ chamado: aberto, segundos, dicas: usadas }), 700)
   }, [aberto, progresso, verificando])
 
   const desfazer = async () => {
@@ -260,23 +254,16 @@ export default function App() {
         capitulos={conteudo.capitulos}
         capituloLiberado={() => true}
         aoTrocarCapitulo={trocarCapitulo}
-        fundamentos={capNum === 0}
         servidores={servidores}
         incidentes={incidentes}
         disponibilidade={dispEmpresa(chamados, progresso)}
         segundosDePlantao={(agora - inicioDoPlantao.current) / 1000}
-        xp={progresso.xp}
+        aulasFeitas={Object.keys(progresso.aulas ?? {}).length}
+        chamadosResolvidos={Object.keys(progresso.resolvidos).length}
         aoAbrirProgresso={() => setModalProgresso(true)}
-        aoAbrirGuia={() => setGuia(capNum === 0 ? 'jogar' : capNum)}
-        aoVerTour={() => { if (capNum === 0) trocarCapitulo(1); setGaveta(false); setTour(true) }}
+        aoAbrirGuia={() => setGuia(capNum)}
+        aoVerTour={() => { setGaveta(false); setTour(true) }}
       />
-      {capNum === 0 ? (
-        <Fundamentos
-          progresso={progresso}
-          aoConcluir={(id, xp) => setProgresso((p) => concluirAula(p, id, xp))}
-          aoIrParaCapitulo1={() => trocarCapitulo(1)}
-        />
-      ) : (<>
       {aberto && !verFila ? (
         <aside className="painel-esq vidro" aria-label="Chamado aberto">
           <Missao
@@ -323,11 +310,9 @@ export default function App() {
         aoFechar={() => setGaveta(false)}
         aoAtalho={(t) => (t === 'verificar' ? verificar() : setGaveta(false))}
       />
-      </>)}
       {boasVindas && (
         <BoasVindas
-          fundamentos={capNum === 0}
-          aoComecar={() => {
+            aoComecar={() => {
             lembrar(CHAVE_BOAS_VINDAS)
             setBoasVindas(false)
             if (capNum > 0) {

@@ -38,7 +38,7 @@ export function Quiz({ perguntas, aoTerminar, jaConcluida }: { perguntas: Pergun
           <button className="botao" onClick={() => setRespostas(perguntas.map(() => undefined))}>Refazer</button>
         )}
         <button className="botao principal" disabled={respondidas < perguntas.length} onClick={() => aoTerminar(acertos)}>
-          {jaConcluida ? 'Voltar à trilha' : 'Concluir aula'}
+          {jaConcluida ? 'Ver resultado' : 'Concluir aula'}
         </button>
       </div>
     </div>

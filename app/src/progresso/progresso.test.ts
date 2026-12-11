@@ -31,10 +31,10 @@ describe('progresso', () => {
     expect(de.resolvidos[1042]).toEqual({ em: 1765110000000, segundos: 660, dicas: 0, xp: 220 })
   })
 
-  it('aula de fundamentos soma XP uma vez e viaja no código', () => {
-    const p = concluirAula(concluirAula(comDois, 'boot', 40), 'boot', 40)
-    expect(p.xp).toBe(310)
-    expect(decodificar(codificar(p)).aulas).toEqual({ boot: 40 })
+  it('aula concluída fica marcada uma vez e viaja no código', () => {
+    const p = concluirAula(concluirAula(comDois, 'boot', 1_000_000), 'boot', 2_000_000)
+    expect(p.aulas).toEqual({ boot: 1000 })
+    expect(decodificar(codificar(p)).aulas).toEqual({ boot: 1000 })
   })
 
   it('recusa código digitado errado', () => {

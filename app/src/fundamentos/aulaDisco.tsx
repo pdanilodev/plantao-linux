@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Ordenar } from './Interativos'
 import type { Aula } from './tipos'
 
 // ---------- do disco ao diretório ----------
@@ -54,7 +55,7 @@ function DoDiscoAoDiretorio() {
 
 // ---------- tabelas e sistemas de arquivos ----------
 
-function Cartoes({ itens }: { itens: { titulo: string; tag?: string; linhas: string[] }[] }) {
+export function Cartoes({ itens }: { itens: { titulo: string; tag?: string; linhas: string[] }[] }) {
   return (
     <div className="cartoes">
       {itens.map((c) => (
@@ -140,7 +141,7 @@ function df(modo: Modo, e: EstadoDisco) {
   return { texto: l.join('\n'), uso: usado / raiz }
 }
 
-function Laboratorio() {
+export function Laboratorio() {
   const [modo, setModo] = useState<Modo>('lvm')
   const [e, setE] = useState<EstadoDisco>(INICIAL)
   const [ultimo, setUltimo] = useState<string>()
@@ -296,6 +297,8 @@ sda              8:0    0   40G  0 disk
   ├─vg0-swap   254:1    0    2G  0 lvm  [SWAP]
   └─vg0-home   254:2    0    6G  0 lvm  /home`
 
+export const executarDisco: Aula['pratica']['executar'] = (linha, estado) => pratica.executar(linha, estado)
+
 const pratica: Aula['pratica'] = {
   abertura: 'O garagem-01 usa LVM. Descubra como o disco está dividido.',
   prompt: 'marina@garagem-01:~$ ',
@@ -329,13 +332,14 @@ const pratica: Aula['pratica'] = {
 export const aulaDisco: Aula = {
   id: 'disco',
   numero: 4,
-  titulo: 'Partições e LVM',
-  resumo: 'Como um disco vira diretórios: partições, sistemas de arquivos, montagem e o que o LVM muda na hora de crescer.',
-  aprende: ['GPT, partições e sistemas de arquivos', 'montar e o /etc/fstab', 'PV, VG e LV', 'crescer um disco com e sem LVM'],
-  minutos: 10,
+  titulo: 'Partições e sistemas de arquivos',
+  resumo: 'Como um disco vira diretórios: tabela de partições, sistemas de arquivos, montagem e o /etc/fstab.',
+  aprende: ['GPT x MBR', 'partições', 'ext4, xfs, vfat e swap', 'montar e o /etc/fstab', 'lsblk, df e blkid'],
+  minutos: 9,
   icone: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M9 6v12M14 6v12" /></svg>
   ),
+  antes: ['fhs'],
   secoes: [
     { id: 'arvore', titulo: 'Do disco ao diretório', conteudo: (<><p>Um disco sozinho é só um monte de blocos. Para guardar arquivos, ele é dividido em <b>partições</b>, cada uma recebe um <b>sistema de arquivos</b> e é <b>montada</b> num diretório. Passe o mouse nas partições.</p><DoDiscoAoDiretorio /></>) },
     {
@@ -358,23 +362,92 @@ export const aulaDisco: Aula = {
       ),
     },
     {
-      id: 'lvm', titulo: 'Sem LVM x com LVM',
+      id: 'camadas', titulo: 'As camadas, na ordem',
       conteudo: (
         <>
-          <p>O <b>LVM</b> põe uma camada entre as partições e os sistemas de arquivos. Partições e discos viram <b>PVs</b> (volumes físicos), que se juntam num <b>VG</b> (grupo de volumes), que é fatiado em <b>LVs</b> (volumes lógicos). Cada LV funciona como uma partição, mas pode crescer e ocupar mais de um disco.</p>
-          <p>Faça o mesmo teste nos dois modos: aumente o disco ou coloque um disco novo e veja o que dá para fazer em cada caso.</p>
-          <Laboratorio />
-          <p className="vis-nota">O chamado #1042 do capítulo 2 é exatamente "o disco cresceu e o df não mudou": o espaço parou numa das camadas.</p>
+          <p>Todo chamado de disco passa por estas camadas. Quando "o espaço não aparece", ele parou em alguma delas. Monte a ordem, de baixo para cima:</p>
+          <Ordenar
+            instrucao="Do disco físico até a pasta que o usuário vê."
+            itens={[
+              { id: 'disco', texto: 'disco (/dev/sdb)', explica: 'o que o hipervisor ou o hardware entrega; aparece no lsblk' },
+              { id: 'tabela', texto: 'tabela de partições (GPT)', explica: 'criada com fdisk ou parted' },
+              { id: 'part', texto: 'partição (/dev/sdb1)', explica: 'um pedaço do disco' },
+              { id: 'fs', texto: 'sistema de arquivos (ext4, xfs)', explica: 'criado com mkfs; organiza os arquivos' },
+              { id: 'mount', texto: 'montagem (/dados)', explica: 'mount agora, /etc/fstab para depois do boot' },
+            ]}
+          />
         </>
       ),
     },
     { id: 'fstab', titulo: 'Montagem e o /etc/fstab', conteudo: (<><p>Cada linha do <code>/etc/fstab</code> diz ao systemd o que montar no boot. Clique em cada campo desta linha.</p><Fstab /></>) },
   ],
-  pratica,
+  pratica: {
+    ...pratica,
+    abertura: 'O garagem-01 acabou de chegar. Descubra como o disco dele está dividido e montado.',
+    tarefas: [
+      { texto: 'Veja os discos e partições em árvore', comando: 'lsblk', combina: /^lsblk$/ },
+      { texto: 'Veja também o tipo e o UUID de cada um', comando: 'lsblk -f', combina: /^lsblk\s+-f/ },
+      { texto: 'Veja o tamanho e o uso de cada sistema de arquivos', comando: 'df -h', combina: /^df\s+-h/ },
+      { texto: 'Veja a tabela de partições', comando: 'sudo fdisk -l', combina: /^(sudo\s+)?fdisk\s+-l/ },
+      { texto: 'Veja o que é montado no boot', comando: 'cat /etc/fstab', combina: /^cat\s+\/etc\/fstab/ },
+    ],
+  },
+  diferencas: [
+    ['Sistema de arquivos padrão', 'ext4', 'xfs'],
+    ['Crescer o sistema de arquivos', 'sudo resize2fs /dev/<dispositivo>', 'sudo xfs_growfs <ponto de montagem>'],
+    ['Encolher', 'possível no ext4, desmontado', 'impossível no xfs'],
+    ['Reserva para o root', '5% do ext4 (ajuste com tune2fs -m)', 'o xfs não reserva'],
+    ['Pacote do growpart', 'cloud-guest-utils', 'cloud-utils-growpart'],
+  ],
+  investigacoes: [
+    {
+      titulo: 'O disco novo não aparece',
+      sintoma: 'Pedi um disco de 50G para o garagem-01. A infra diz que já entregou, mas no df não aparece nada.',
+      quem: 'Bruno, desenvolvimento',
+      etapas: [
+        {
+          pergunta: 'O df só mostra o que está montado. Como ver se o disco chegou?',
+          opcoes: [
+            { cmd: 'lsblk', saida: 'NAME   SIZE TYPE MOUNTPOINTS\nsda     40G disk\n├─sda1 512M part /boot/efi\n├─sda2   1G part /boot\n└─sda3 38.5G part /\nsdb     50G disk', nota: 'O disco chegou: sdb, 50G. Mas não tem partição nem ponto de montagem.', certa: true },
+            { cmd: 'df -h', saida: 'Filesystem  Size  Used Avail Use% Mounted on\n/dev/sda3    38G   21G   16G  57% /', nota: 'O df só lista sistemas de arquivos montados. Um disco cru nunca aparece aqui.' },
+            { cmd: 'sudo reboot', saida: '', nota: 'Reiniciar não cria partição nem sistema de arquivos.' },
+          ],
+        },
+        {
+          pergunta: 'O sdb está cru. Qual o próximo passo?',
+          opcoes: [
+            { cmd: 'sudo mount /dev/sdb /dados', saida: 'mount: /dados: wrong fs type, bad option, bad superblock on /dev/sdb, missing codepage or helper program, or other error.', nota: 'Não dá para montar o que não tem sistema de arquivos.' },
+            { cmd: 'sudo parted -s /dev/sdb mklabel gpt mkpart dados 0% 100% && sudo mkfs.ext4 /dev/sdb1', saida: 'Creating filesystem with 13106688 4k blocks and 3276800 inodes\nWriting superblocks and filesystem accounting information: done', nota: 'Tabela GPT, uma partição ocupando tudo e um ext4 nela. Falta montar.', certa: true },
+            { cmd: 'sudo mkfs.ext4 /dev/sda', saida: '/dev/sda contains a gpt partition table\nProceed anyway? (y,N)', nota: 'Disco errado! Isso apagaria o sistema inteiro. Confira sempre o nome no lsblk antes de qualquer mkfs.' },
+          ],
+        },
+        {
+          pergunta: 'Sistema de arquivos criado. Como deixar montado, inclusive depois de reiniciar?',
+          opcoes: [
+            { cmd: 'sudo mount /dev/sdb1 /dados', saida: '', nota: 'Monta agora, mas some no próximo boot.' },
+            { cmd: 'echo "UUID=$(sudo blkid -s UUID -o value /dev/sdb1) /dados ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab && sudo mkdir -p /dados && sudo mount -a', saida: 'UUID=5d2c8e10-… /dados ext4 defaults,nofail 0 2', nota: 'Uma linha no fstab pelo UUID, com nofail para o boot não travar se o disco sumir, e mount -a para montar e testar a linha na hora.', certa: true },
+          ],
+        },
+      ],
+      causa: 'O disco foi entregue, mas um disco novo vem cru: sem tabela de partições, sem sistema de arquivos e sem ponto de montagem. O df só mostra o que está montado.',
+      solucao: ['lsblk', 'sudo parted -s /dev/sdb mklabel gpt mkpart dados 0% 100%', 'sudo mkfs.ext4 /dev/sdb1', 'linha no /etc/fstab pelo UUID, com nofail', 'sudo mkdir -p /dados && sudo mount -a', 'df -h /dados'],
+    },
+  ],
+  cola: [
+    ['lsblk', 'discos e partições em árvore'],
+    ['lsblk -f', 'com tipo de sistema de arquivos e UUID'],
+    ['df -h', 'tamanho e uso do que está montado'],
+    ['sudo fdisk -l', 'tabelas de partições'],
+    ['sudo blkid', 'UUID de cada sistema de arquivos'],
+    ['sudo mkfs.ext4 /dev/sdb1', 'criar um ext4 (apaga o que houver)'],
+    ['sudo mount /dev/sdb1 /dados', 'montar agora'],
+    ['sudo mount -a', 'montar tudo do fstab e testar o arquivo'],
+    ['findmnt', 'árvore do que está montado e de onde'],
+  ],
   quiz: [
-    { texto: 'No LVM, um LV é tirado de onde?', opcoes: ['Direto do disco', 'De um VG, que junta um ou mais PVs', 'Do /etc/fstab', 'De uma partição EFI'], certa: 1, explica: 'Discos ou partições viram PVs, os PVs formam um VG e o VG é fatiado em LVs.' },
+    { texto: 'Um disco novo foi entregue mas não aparece no df -h. Qual comando confirma se ele chegou?', opcoes: ['df -i', 'lsblk', 'free -h', 'mount -a'], certa: 1, explica: 'O lsblk mostra todos os discos, montados ou não. O df só mostra sistemas de arquivos montados.' },
     { texto: 'Sem LVM, o disco cresceu e você já rodou growpart. A raiz é ext4. O que falta?', opcoes: ['pvresize', 'lvextend', 'resize2fs', 'mkfs.ext4'], certa: 2, explica: 'Falta esticar o sistema de arquivos até o tamanho novo da partição. mkfs apagaria tudo.' },
-    { texto: 'Qual a grande vantagem do LVM?', opcoes: ['Deixa o disco mais rápido', 'Juntar discos e crescer volumes sem reparticionar', 'Dispensa o /etc/fstab', 'Funciona sem sistema de arquivos'], certa: 1, explica: 'Disco novo ou disco maior vira espaço no VG, que você entrega a qualquer LV, até com o sistema ligado.' },
+    { texto: 'Por que usar UUID no /etc/fstab em vez de /dev/sdb1?', opcoes: ['É mais rápido', 'O nome sdb pode mudar quando discos são adicionados; o UUID não', 'É obrigatório no xfs', 'O UUID aparece no df'], certa: 1, explica: 'A ordem em que os discos são detectados pode mudar, e sdb vira sdc. O UUID pertence ao sistema de arquivos e não muda.' },
     { texto: 'Qual comando testa o /etc/fstab antes de reiniciar?', opcoes: ['sudo mount -a', 'sudo reboot', 'df -h', 'sudo fsck /'], certa: 0, explica: 'O mount -a tenta montar tudo o que está no fstab. Se der erro agora, o boot também daria.' },
   ],
 }

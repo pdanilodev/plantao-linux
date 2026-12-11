@@ -16,20 +16,19 @@ Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao l
 
 ## A trilha de aulas
 
-O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/fundamentos/curriculo.ts): 39 aulas em 7 módulos (primeiros passos, como o sistema liga, armazenamento, o terminal, administração, redes e serviços).
+O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/fundamentos/curriculo.ts): 52 aulas em 9 módulos, numa ordem em que nenhuma aula usa um comando que ainda não foi explicado.
 
-- [x] **Etapa 1:** página de início, trilha em 7 módulos com o roteiro de cada aula, progresso sem XP nem níveis, layout para notebook
-- [ ] **Etapa 2:** escrever as aulas que faltam, módulo por módulo, no padrão das quatro primeiras (visual interativo, terminal de prática e teste)
-  - [ ] Módulo 1: instalação, FHS
-  - [ ] Módulo 2: systemd
-  - [ ] Módulo 3: criar e montar, LVM a fundo, RAID
-  - [ ] Módulo 4: o terminal (9 aulas)
-  - [ ] Módulo 5: administração (6 aulas)
-  - [ ] Módulo 6: redes, DNS, DHCP, NTP, firewall
-  - [ ] Módulo 7: serviços (9 aulas)
-- [ ] Telas: mapa de progresso e replay
+1. Primeiros passos · 2. O terminal · 3. Usuários e permissões · 4. O sistema rodando · 5. Por dentro da máquina · 6. Armazenamento · 7. Redes · 8. Automação e segurança · 9. Serviços
 
-**Você aprende:** LVM, sistemas de arquivos, diferenças entre distros.
+**Roteiro de toda aula:** conteúdo com visuais interativos → Debian e Rocky lado a lado → como quebra (diagnóstico guiado) → terminal de prática → cola → teste com perguntas de cenário.
+
+- [x] Etapa 1: página de início, trilha, progresso sem XP, layout para notebook
+- [x] Padrão de aula e peças interativas (diagnóstico guiado, ordenar, classificar, Debian x Rocky, cola)
+- [x] Prontas: distros, SSH, boot, partições, LVM, expandir disco/memória/CPU em VM, disco cheio
+- [ ] Módulo 6: criar e montar, RAID
+- [ ] Módulo 1: instalação, FHS
+- [ ] Módulos 2 a 5, 7 a 9
+- [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 
 ## Fase 1: Linux real no navegador ← próxima
 

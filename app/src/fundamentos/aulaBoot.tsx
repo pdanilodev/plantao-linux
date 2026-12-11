@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Ordenar } from './Interativos'
 import type { Aula } from './tipos'
 
 interface Estagio {
@@ -246,7 +247,19 @@ export const aulaBoot: Aula = {
       id: 'resumo', titulo: 'A corrente inteira',
       conteudo: (
         <>
-          <p>Vale decorar a ordem. Quando um servidor não volta depois de reiniciar, a primeira pergunta é: <b>até onde ele chegou?</b> A última mensagem na tela diz em que etapa parou.</p>
+          <p>Vale saber a ordem de cor. Quando um servidor não volta depois de reiniciar, a primeira pergunta é: <b>até onde ele chegou?</b> A última mensagem na tela diz em que etapa parou. Monte a sequência:</p>
+          <Ordenar
+            instrucao="Clique nas etapas na ordem em que acontecem no boot."
+            itens={[
+              { id: 'fw', texto: 'Firmware (UEFI)', explica: 'testa o hardware e acha o disco de boot' },
+              { id: 'grub', texto: 'GRUB', explica: 'mostra o menu e carrega kernel e initramfs' },
+              { id: 'kernel', texto: 'Kernel', explica: 'detecta o hardware e carrega drivers' },
+              { id: 'initramfs', texto: 'initramfs', explica: 'encontra e monta a raiz' },
+              { id: 'systemd', texto: 'systemd', explica: 'monta o fstab e sobe os serviços' },
+              { id: 'login', texto: 'Login', explica: 'console e sshd prontos' },
+            ]}
+          />
+          <p>E o sintoma de cada etapa quando ela falha:</p>
           <div className="corrente">
             {ESTAGIOS.map((e, i) => (
               <div key={e.id} className="elo"><span>{i + 1}</span><b>{e.nome}</b><em>{e.quebra.sintoma}</em></div>
@@ -258,7 +271,64 @@ export const aulaBoot: Aula = {
     },
   ],
   pratica,
+  antes: ['distros', 'disco'],
+  diferencas: [
+    ['Configuração do GRUB', '/etc/default/grub', '/etc/default/grub'],
+    ['Regerar o menu', 'sudo update-grub', 'sudo grub2-mkconfig -o /boot/grub2/grub.cfg'],
+    ['Pasta do GRUB', '/boot/grub', '/boot/grub2'],
+    ['Mudar parâmetros do kernel', 'editar /etc/default/grub e rodar update-grub', 'sudo grubby --update-kernel=ALL --args="..."'],
+    ['Gerador do initramfs', 'update-initramfs', 'dracut'],
+    ['Arquivo do initramfs', '/boot/initrd.img-<versão>', '/boot/initramfs-<versão>.img'],
+    ['Kernels instalados', 'dpkg -l "linux-image*"', 'rpm -q kernel'],
+  ],
+  investigacoes: [
+    {
+      titulo: 'O servidor não voltou depois do reboot',
+      sintoma: 'O web-02 foi reiniciado para atualizar o kernel e não voltou. No console da VM aparece "You are in emergency mode".',
+      quem: 'alerta do monitoramento',
+      etapas: [
+        {
+          pergunta: 'Você digitou a senha de root no console. Qual o primeiro comando?',
+          opcoes: [
+            { cmd: 'journalctl -xb -p err', saida: 'systemd[1]: dev-disk-by\\x2duuid-9c1e2f3a.device: Job timed out.\nsystemd[1]: Timed out waiting for device /dev/disk/by-uuid/9c1e2f3a-7b6d-4c5e-a1f0-8e2d3b4c44af.\nsystemd[1]: Dependency failed for dados.mount - /dados.\nsystemd[1]: Dependency failed for local-fs.target.', nota: 'O systemd esperou um disco pelo UUID 9c1e… e ele nunca apareceu. Por isso local-fs.target falhou e o boot parou.', certa: true },
+            { cmd: 'systemctl reboot', saida: '(alguns minutos depois, a mesma tela)\nYou are in emergency mode.', nota: 'O problema está na configuração. Reiniciar de novo não muda nada.' },
+            { cmd: 'fsck -y /dev/mapper/rl-root', saida: '/dev/mapper/rl-root is mounted.\nfsck: cannot check: filesystem is mounted', nota: 'A raiz montou sem problema. Não é corrupção.' },
+          ],
+        },
+        {
+          pergunta: 'Quem pediu ao systemd para esperar esse disco?',
+          opcoes: [
+            { cmd: 'cat /etc/default/grub', saida: 'GRUB_TIMEOUT=5\nGRUB_CMDLINE_LINUX="crashkernel=1G-4G:192M rd.lvm.lv=rl/root"', nota: 'O GRUB não fala do /dados. O boot passou dessa etapa.' },
+            { cmd: 'cat /etc/fstab', saida: '/dev/mapper/rl-root  /       xfs   defaults  0 0\nUUID=a81f…c2d0       /boot   xfs   defaults  0 0\nUUID=9c1e2f3a-7b6d…  /dados  xfs   defaults  0 0', nota: 'Achou: a última linha pede um disco que não existe mais.', certa: true },
+            { cmd: 'lsblk -f', saida: 'NAME        FSTYPE      UUID\nsda\n├─sda1      vfat        4B2A-91C0\n├─sda2      xfs         a81f…c2d0\n└─sda3      LVM2_member Xn3p2k…\n  ├─rl-root xfs         3f2a…9b11\n  └─rl-swap swap        c7e0…', nota: 'Confirma que nenhum disco tem o UUID 9c1e. Mas quem pede por ele é outro arquivo.' },
+          ],
+        },
+        {
+          pergunta: 'O disco do /dados foi removido semana passada. Como fazer o servidor subir?',
+          opcoes: [
+            { cmd: "sudo sed -i 's|^UUID=9c1e|#UUID=9c1e|' /etc/fstab && sudo mount -a", saida: '', nota: 'A linha ficou comentada e o mount -a não reclamou: o próximo boot passa.', certa: true },
+            { cmd: 'sudo rm /etc/fstab', saida: '', nota: 'Nunca. Sem o fstab, nem /boot nem a swap montam.' },
+            { cmd: 'sudo dracut -f', saida: '', nota: 'Regerar o initramfs não muda o fstab. O problema é posterior ao initramfs.' },
+          ],
+        },
+      ],
+      causa: 'Uma linha do /etc/fstab pedia um disco removido. O systemd esperou o disco, desistiu e parou o boot em modo de emergência. A atualização do kernel não tinha nada a ver: foi só o primeiro reboot depois da remoção.',
+      solucao: ['journalctl -xb -p err', 'cat /etc/fstab', 'comentar a linha do disco que não existe mais', 'sudo mount -a', 'systemctl reboot', 'dica: discos que podem faltar levam a opção nofail no fstab'],
+    },
+  ],
+  cola: [
+    ['systemd-analyze', 'quanto tempo levou cada fase do boot'],
+    ['systemd-analyze blame', 'os serviços mais lentos'],
+    ['systemctl --failed', 'o que falhou ao subir'],
+    ['journalctl -b', 'todo o log deste boot'],
+    ['journalctl -b -1', 'o log do boot anterior (o que travou)'],
+    ['journalctl -xb -p err', 'só os erros deste boot, com explicação'],
+    ['cat /proc/cmdline', 'parâmetros que o GRUB passou ao kernel'],
+    ['sudo mount -a', 'testar o /etc/fstab antes de reiniciar'],
+    ['ls /boot', 'kernels e initramfs instalados'],
+  ],
   quiz: [
+    { texto: 'A tela do servidor mostra "grub rescue>". Em que etapa o problema está?', opcoes: ['Firmware', 'GRUB, antes de o kernel carregar', 'systemd', 'sshd'], certa: 1, explica: 'O GRUB começou, mas não achou os próprios arquivos em /boot. O kernel nem chegou a carregar.' },
     { texto: 'Qual é a ordem certa do boot?', opcoes: ['Kernel → GRUB → firmware → systemd', 'Firmware → GRUB → kernel → initramfs → systemd', 'GRUB → firmware → systemd → kernel', 'Firmware → systemd → kernel → GRUB'], certa: 1, explica: 'O firmware acha o disco, o GRUB carrega o kernel, o initramfs encontra a raiz e o systemd sobe o resto.' },
     { texto: 'Qual processo tem o número 1?', opcoes: ['bash', 'sshd', 'systemd', 'grub'], certa: 2, explica: 'O systemd é o primeiro processo do sistema e pai de todos os outros.' },
     { texto: 'Depois de uma mudança no /etc/fstab, o servidor cai em "emergency mode". Em que etapa o problema está?', opcoes: ['Firmware', 'GRUB', 'systemd, ao montar os discos', 'Login'], certa: 2, explica: 'O kernel subiu e a raiz foi montada. Quem lê o fstab é o systemd: uma linha errada ali trava o boot nessa etapa.' },

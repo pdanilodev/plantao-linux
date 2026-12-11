@@ -29,6 +29,20 @@ export interface Pratica {
   executar: (linha: string, estado: Record<string, unknown>) => Resposta
 }
 
+/** Um diagnóstico guiado: um sintoma real e, a cada etapa, a escolha do próximo comando. */
+export interface Investigacao {
+  titulo: string
+  /** O que o chamado diz, com as palavras de quem abriu. */
+  sintoma: string
+  quem?: string
+  etapas: {
+    pergunta: string
+    opcoes: { cmd: string; saida: string; nota: string; certa?: boolean }[]
+  }[]
+  causa: string
+  solucao: string[]
+}
+
 export interface Aula {
   id: string
   numero: number
@@ -40,4 +54,12 @@ export interface Aula {
   secoes: Secao[]
   pratica: Pratica
   quiz: Pergunta[]
+  /** Aulas que vale ter feito antes (ids da trilha). */
+  antes?: string[]
+  /** Diferenças entre as famílias: [tema, Debian/Ubuntu, Rocky/RHEL]. */
+  diferencas?: [string, string, string][]
+  /** "Como quebra": diagnósticos guiados de problemas reais. */
+  investigacoes?: Investigacao[]
+  /** A cola da aula: [comando, o que faz]. */
+  cola?: [string, string][]
 }

@@ -251,7 +251,52 @@ export const aulaDistros: Aula = {
     },
   ],
   pratica,
+  investigacoes: [
+    {
+      titulo: 'O comando do tutorial não funciona',
+      sintoma: 'Copiei o comando do tutorial para instalar o htop e deu "apt: command not found". O servidor está quebrado?',
+      quem: 'Rafael, estagiário',
+      etapas: [
+        {
+          pergunta: 'Antes de qualquer coisa: o que você confere?',
+          opcoes: [
+            { cmd: 'cat /etc/os-release', saida: 'NAME="Rocky Linux"\nVERSION="9.4 (Blue Onyx)"\nID="rocky"\nID_LIKE="rhel centos fedora"', nota: 'É um Rocky 9, da família Red Hat. O tutorial era para Debian ou Ubuntu.', certa: true },
+            { cmd: 'sudo apt update', saida: 'sudo: apt: command not found', nota: 'Repetir o comando dá o mesmo erro. Primeiro descubra em que sistema você está.' },
+            { cmd: 'sudo reboot', saida: '', nota: 'Reiniciar não troca a distro, e derruba o que estiver rodando.' },
+          ],
+        },
+        {
+          pergunta: 'É um Rocky. Qual comando instala o htop aqui?',
+          opcoes: [
+            { cmd: 'sudo dnf install htop', saida: 'Last metadata expiration check: 0:12:40 ago.\nNo match for argument: htop\nError: Unable to find a match: htop', nota: 'O comando certo para o Rocky. Mas o htop não está nos repositórios oficiais do RHEL e derivados.', certa: true },
+            { cmd: 'sudo apt-get install htop', saida: 'sudo: apt-get: command not found', nota: 'apt-get também é do Debian.' },
+            { cmd: 'sudo snap install htop', saida: 'sudo: snap: command not found', nota: 'O snap é comum no Ubuntu, não vem no Rocky.' },
+          ],
+        },
+        {
+          pergunta: 'O pacote não existe nos repositórios ativos. E agora?',
+          opcoes: [
+            { cmd: 'sudo dnf install epel-release', saida: 'Installed:\n  epel-release-9-7.el9.noarch\nComplete!', nota: 'O EPEL é o repositório extra mantido pela comunidade Fedora para RHEL e derivados. Com ele ativo, o htop aparece.', certa: true },
+            { cmd: 'baixar o .deb do site e instalar', saida: '', nota: 'Pacote .deb é do mundo Debian. No Rocky ele nem instala, e misturar fontes de pacote quebra atualizações.' },
+            { cmd: 'dnf search htop', saida: 'No matches found.', nota: 'Confirma que ele não está nos repositórios ativos, mas não resolve.' },
+          ],
+        },
+      ],
+      causa: 'O tutorial era para Debian ou Ubuntu, que usam apt. A máquina é um Rocky 9, da família Red Hat: usa dnf, e o htop fica no repositório extra EPEL.',
+      solucao: ['cat /etc/os-release', 'sudo dnf install epel-release', 'sudo dnf install htop'],
+    },
+  ],
+  cola: [
+    ['cat /etc/os-release', 'qual distro e versão'],
+    ['uname -r', 'versão do kernel'],
+    ['hostnamectl', 'resumo da máquina: nome, sistema, kernel, se é VM'],
+    ['sudo apt install <pacote>', 'instalar no Debian e Ubuntu'],
+    ['sudo dnf install <pacote>', 'instalar no Rocky, RHEL e Fedora'],
+    ['apk add <pacote>', 'instalar no Alpine'],
+    ['sudo dnf install epel-release', 'ativar o repositório extra EPEL no Rocky'],
+  ],
   quiz: [
+    { texto: 'Um tutorial manda rodar sudo apt install nginx, mas o servidor é um Rocky 9. O que fazer?', opcoes: ['Rodar assim mesmo: o apt existe em todo Linux', 'Usar sudo dnf install nginx', 'Instalar o apt primeiro', 'Baixar o .deb do nginx'], certa: 1, explica: 'Cada família tem seu gerenciador. No Rocky é o dnf; o resto do tutorial (configuração do nginx) costuma valer igual.' },
     { texto: 'O que é, a rigor, o "Linux"?', opcoes: ['O kernel, que fala com o hardware', 'O Ubuntu', 'O terminal preto', 'O conjunto de comandos ls, cp e grep'], certa: 0, explica: 'Linux é o kernel. Ubuntu, Debian e Rocky são distros: o kernel mais tudo o que vem por cima.' },
     { texto: 'Você entrou num Rocky 9 e precisa instalar o nginx. Qual comando?', opcoes: ['sudo apt install nginx', 'sudo dnf install nginx', 'apk add nginx', 'sudo pacman -S nginx'], certa: 1, explica: 'Rocky é da família Red Hat, que usa o dnf.' },
     { texto: 'Qual arquivo diz qual distro e versão a máquina roda?', opcoes: ['/etc/hostname', '/proc/cpuinfo', '/etc/os-release', '/boot/grub/grub.cfg'], certa: 2, explica: 'O /etc/os-release existe em praticamente todas as distros modernas e traz nome, versão e ID.' },

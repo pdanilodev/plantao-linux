@@ -3,7 +3,7 @@ import type { Progresso } from '../progresso/progresso'
 import { link } from '../rotas'
 import { AULAS_PRONTAS, ITENS, MODULOS, proximaAula } from './curriculo'
 
-/** A trilha inteira: os sete módulos, cada aula com o que vai ensinar. */
+/** A trilha inteira: os nove módulos, cada aula com o que vai ensinar. */
 export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: string }) {
   const feitas = progresso.aulas ?? {}
   const proxima = proximaAula(feitas)

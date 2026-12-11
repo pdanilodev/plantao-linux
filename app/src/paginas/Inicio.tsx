@@ -43,7 +43,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
             </pre>
           </div>
           <div className="cartao-flutua c1">
-            <span className="rotulo">aula 3 · módulo 2</span>
+            <span className="rotulo">módulo 5 · aula 1</span>
             <b>O processo de boot</b>
             <div className="mini-etapas">{['firmware', 'GRUB', 'kernel', 'initramfs', 'systemd', 'login'].map((e, i) => <span key={e} className={i < 4 ? 'feita' : ''}>{e}</span>)}</div>
           </div>
@@ -60,7 +60,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
           <div>
             <div className="rotulo">aprender</div>
             <h2>A trilha</h2>
-            <p>{ITENS.length} aulas em {MODULOS.length} módulos, da instalação até os serviços de rede. Cada aula tem um visual que você mexe, um terminal de prática e um teste rápido para fixar.</p>
+            <p>{ITENS.length} aulas em {MODULOS.length} módulos, da instalação até os serviços de rede. Cada aula tem visuais que você mexe, um diagnóstico guiado de um problema real, um terminal de prática e um teste rápido.</p>
             <span className="caminho-link">{AULAS_PRONTAS.length} aulas prontas, as outras chegando →</span>
           </div>
         </a>
@@ -79,7 +79,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
         <div className="secao-cab">
           <div>
             <div className="rotulo">a trilha completa</div>
-            <h2>Sete módulos, do primeiro comando ao servidor de produção</h2>
+            <h2>Nove módulos, do primeiro comando ao servidor de produção</h2>
           </div>
           <a className="botao" href={link.aprender}>Ver todas as aulas</a>
         </div>
@@ -107,11 +107,12 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
 
       <section className="secao-inicio">
         <div className="rotulo">como é uma aula</div>
-        <h2>Entender, praticar, fixar</h2>
+        <h2>Entender, diagnosticar, praticar, fixar</h2>
         <div className="passos-aula">
           <div><span>1</span><b>Entenda vendo</b><p>Cada conceito tem um visual que reage ao clique: o boot ligando etapa por etapa, o disco crescendo com e sem LVM, a conexão SSH acontecendo.</p></div>
           <div><span>2</span><b>Pratique no terminal</b><p>Um terminal responde aos comandos da aula, com tarefas guiadas que se marcam sozinhas quando você acerta.</p></div>
-          <div><span>3</span><b>Fixe com um teste</b><p>Algumas perguntas no fim. Cada resposta mostra na hora se está certa e por quê. Sem nota, sem pressa.</p></div>
+          <div><span>3</span><b>Veja como quebra</b><p>Um chamado de verdade em miniatura: você escolhe o próximo comando, vê a saída e chega à causa. É assim que o assunto aparece no trabalho.</p></div>
+          <div><span>4</span><b>Fixe com um teste</b><p>Algumas perguntas no fim. Cada resposta mostra na hora se está certa e por quê. Sem nota, sem pressa.</p></div>
         </div>
       </section>
 

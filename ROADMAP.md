@@ -25,9 +25,10 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Etapa 1: página de início, trilha, progresso sem XP, layout para notebook
 - [x] Padrão de aula e peças interativas (diagnóstico guiado, ordenar, classificar, Debian x Rocky, cola)
 - [x] Prontas: distros, SSH, boot, partições, LVM, expandir disco/memória/CPU em VM, disco cheio
-- [ ] Módulo 6: criar e montar, RAID
-- [ ] Módulo 1: instalação, FHS
-- [ ] Módulos 2 a 5, 7 a 9
+- [x] Módulo 1 completo: distros, instalação, SSH, FHS
+- [x] Módulo 6 completo: partições, criar e montar, LVM, expandir VM, disco cheio, RAID
+- [ ] Módulo 2: o terminal
+- [ ] Módulos 3 a 5, 7 a 9
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 
 ## Fase 1: Linux real no navegador ← próxima

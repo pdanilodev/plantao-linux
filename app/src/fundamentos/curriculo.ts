@@ -5,6 +5,10 @@ import { aulaSsh } from './aulaSsh'
 import { aulaLvm } from './aulaLvm'
 import { aulaExpandir } from './aulaExpandir'
 import { aulaDiscoCheio } from './aulaDiscoCheio'
+import { aulaMontar } from './aulaMontar'
+import { aulaRaid } from './aulaRaid'
+import { aulaInstalacao } from './aulaInstalacao'
+import { aulaFhs } from './aulaFhs'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -32,9 +36,9 @@ export const MODULOS: Modulo[] = [
     resumo: 'O que é o Linux, como ele chega numa máquina, como você entra nela e como os arquivos estão organizados.',
     itens: [
       pronta(aulaDistros),
-      { id: 'instalacao', titulo: 'Instalação do Linux', resumo: 'Do download da imagem ao primeiro login, numa máquina virtual.', topicos: ['escolher distro e versão (LTS)', 'baixar a ISO e conferir o hash', 'criar a máquina virtual', 'particionar na instalação: automático x manual', 'usuário comum, root e sudo', 'primeiro login e primeiras atualizações'] },
+      pronta(aulaInstalacao),
       pronta(aulaSsh),
-      { id: 'fhs', titulo: 'Estrutura de diretórios (FHS)', resumo: 'Por que tudo começa em "/" e o que mora em cada pasta.', topicos: ['a árvore única que começa em /', '/etc: configuração', '/var: o que muda (logs, filas, bancos)', '/home, /root e /tmp', '/usr, /bin e /sbin: programas', '/dev, /proc e /sys: diretórios que não estão no disco'] },
+      pronta(aulaFhs),
     ],
   },
   {
@@ -87,11 +91,11 @@ export const MODULOS: Modulo[] = [
     resumo: 'Do disco físico até a pasta: partições, LVM, RAID e os chamados de disco do dia a dia.',
     itens: [
       pronta(aulaDisco),
-      { id: 'montar', titulo: 'Criar, formatar e montar', resumo: 'Um disco novo chegou: do zero até ele aparecer numa pasta, mesmo depois de reiniciar.', topicos: ['fdisk e parted', 'mkfs: criar o sistema de arquivos', 'mount e umount', 'UUID e o /etc/fstab na prática', 'swap em arquivo ou partição', 'fsck: checar e reparar'] },
+      pronta(aulaMontar),
       pronta(aulaLvm),
       pronta(aulaExpandir),
       pronta(aulaDiscoCheio),
-      { id: 'raid', titulo: 'RAID', resumo: 'Juntar discos para ganhar velocidade, segurança ou os dois, e o que fazer quando um morre.', topicos: ['RAID 0, 1, 5, 6 e 10: o que cada um protege', 'RAID por software com mdadm', 'acompanhar em /proc/mdstat', 'disco falhou: trocar e reconstruir', 'RAID não é backup', 'RAID e LVM juntos'] },
+      pronta(aulaRaid),
     ],
   },
   {

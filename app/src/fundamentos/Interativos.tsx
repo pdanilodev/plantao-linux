@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { link } from '../rotas'
 import type { Investigacao as TInvestigacao } from './tipos'
 
@@ -231,6 +231,82 @@ export function AntesDaAula({ ids, titulo }: { ids: string[]; titulo: (id: strin
     <div className="antes">
       <span>Antes desta aula:</span>
       {ids.map((id) => <a key={id} href={link.aula(id)}>{titulo(id) ?? id}</a>)}
+    </div>
+  )
+}
+
+// ---------- laboratório de comandos ----------
+
+export interface AcaoLab {
+  rotulo: string
+  cmd: string
+  /** "hv" = ação fora do Linux (hipervisor, hardware). */
+  tipo?: 'hv'
+}
+
+/** Um laboratório genérico: botões de comando, um estado que muda e um console com a saída e a explicação. */
+export function LabComandos<S>({ acoes, inicial, rodar, visual, chamado, dica }: {
+  acoes: AcaoLab[]
+  inicial: S
+  rodar: (cmd: string, s: S) => { saida: string; nota: string; estado: S }
+  visual: (s: S) => React.ReactNode
+  chamado?: React.ReactNode
+  dica?: string
+}) {
+  const [s, setS] = useState<S>(inicial)
+  const [log, setLog] = useState<{ cmd: string; saida: string; nota: string }[]>([])
+  const executar = (a: AcaoLab) => {
+    const r = rodar(a.cmd, s)
+    setS(r.estado)
+    setLog([{ cmd: a.tipo === 'hv' ? a.rotulo : a.cmd, saida: r.saida, nota: r.nota }, ...log].slice(0, 6))
+  }
+  return (
+    <div className="vis lab-expandir">
+      <div className="lx-chamado">
+        {chamado}
+        <button className="botao fantasma pequeno" onClick={() => { setS(inicial); setLog([]) }}>Recomeçar</button>
+      </div>
+      <div className="lx-grade">
+        <div className="lx-pilha">{visual(s)}</div>
+        <div className="lx-acoes">
+          <div className="rotulo">comandos</div>
+          {acoes.map((a) => (
+            <button key={a.rotulo} className={`lx-acao ${a.tipo === 'hv' ? 'hv' : ''}`} onClick={() => executar(a)}>
+              {a.tipo === 'hv' ? <span className="lx-hv">fora do Linux</span> : <span className="lx-prompt">$</span>}
+              <code>{a.rotulo}</code>
+            </button>
+          ))}
+          {dica && <p className="vis-nota">{dica}</p>}
+        </div>
+      </div>
+      <div className="lx-console">
+        {log.length === 0 ? (
+          <p className="inv-vazio">Escolha um comando. Os que estiverem fora de hora mostram o erro que você veria de verdade.</p>
+        ) : (
+          log.map((l, i) => (
+            <div key={log.length - i} className={i === 0 ? 'ultimo' : 'antigo'}>
+              <div className="inv-cmd"><span>$</span> {l.cmd}</div>
+              {l.saida && <pre>{l.saida}</pre>}
+              {i === 0 && l.nota && <p>{l.nota}</p>}
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** Uma lista de camadas que acendem conforme ficam prontas. */
+export function Camadas({ itens }: { itens: { nome: string; valor: string; ok: boolean; alerta?: boolean }[] }) {
+  return (
+    <div className="camadas-lab">
+      {itens.map((c) => (
+        <div key={c.nome} className={`cl-item ${c.ok ? 'ok' : ''} ${c.alerta ? 'alerta' : ''}`}>
+          <span className="cl-marca">{c.ok ? '✓' : c.alerta ? '!' : ''}</span>
+          <span className="cl-nome">{c.nome}</span>
+          <code>{c.valor}</code>
+        </div>
+      ))}
     </div>
   )
 }

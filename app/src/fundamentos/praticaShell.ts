@@ -1,4 +1,5 @@
 import { manuais } from './manuais'
+import { ShellContas, type OpcoesContas } from './contas'
 import { ShellAula, type ArquivoInicial } from './shell'
 import type { Pratica } from './tipos'
 
@@ -16,6 +17,24 @@ export function praticaShell(cfg: {
     abertura: cfg.abertura,
     prompt: criar().prompt(),
     tarefas: cfg.tarefas,
+    executar(linha, estado) {
+      const s = shell(estado)
+      const out = s.rodar(linha)
+      return { saida: out.replace(/\n$/, ''), prompt: s.prompt() }
+    },
+    completar: (linha, estado) => shell(estado).completar(linha),
+  }
+}
+
+/** O mesmo terminal de prática, com usuários, grupos, sudo e permissões de verdade. */
+export function praticaContas(cfg: Omit<OpcoesContas, 'man'> & { abertura: string; tarefas: Pratica['tarefas'] }): Pratica {
+  const { abertura, tarefas, ...opcoes } = cfg
+  const criar = () => new ShellContas({ ...opcoes, man: manuais })
+  const shell = (estado: Record<string, unknown>) => (estado.shell as ShellContas | undefined) ?? (estado.shell = criar())
+  return {
+    abertura,
+    prompt: criar().prompt(),
+    tarefas,
     executar(linha, estado) {
       const s = shell(estado)
       const out = s.rodar(linha)

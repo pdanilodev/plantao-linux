@@ -50,7 +50,7 @@ Outros comandos, dentro de `app/`:
 | Parte | Estado |
 | --- | --- |
 | Página de início e trilha em 9 módulos com o roteiro de todas as aulas | Pronta |
-| Aulas prontas: módulos 1 (primeiros passos), 2 (o terminal) e 6 (armazenamento) completos, mais o boot | 19 de 52 ([roteiro](ROADMAP.md)) |
+| Aulas prontas: módulos 1 (primeiros passos), 2 (o terminal), 3 (usuários e permissões) e 6 (armazenamento) completos, mais o boot | 23 de 52 ([roteiro](ROADMAP.md)) |
 | Apostila em PDF e revisão de cada módulo | em todos os módulos com aulas prontas |
 | Interface Mapa Vivo: mapa com distro, IP, CPU, RAM e disco de cada servidor, fila, chat, raio-X, mentor, verificação, gaveta do terminal | Pronta |
 | Progresso local, exportar e importar arquivo, código de progresso | Pronto e testado |

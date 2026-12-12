@@ -17,6 +17,10 @@ import { aulaPipes } from './aulaPipes'
 import { aulaTexto } from './aulaTexto'
 import { aulaEncontrar } from './aulaEncontrar'
 import { aulaCompactacao } from './aulaCompactacao'
+import { aulaUsuarios } from './aulaUsuarios'
+import { aulaSudo } from './aulaSudo'
+import { aulaPermissoes } from './aulaPermissoes'
+import { aulaLinks } from './aulaLinks'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -67,10 +71,10 @@ export const MODULOS: Modulo[] = [
     numero: 3, id: 'usuarios-permissoes', titulo: 'Usuários e permissões',
     resumo: 'Quem pode fazer o quê no sistema, e como dar poder de root sem perder o controle.',
     itens: [
-      { id: 'usuarios', titulo: 'Usuários e grupos', resumo: 'Criar, travar e organizar contas.', topicos: ['/etc/passwd, /etc/shadow e /etc/group', 'useradd, usermod e userdel', 'passwd e expiração de senha', 'grupos e grupos secundários', 'travar uma conta'] },
-      { id: 'sudo', titulo: 'sudo e root', resumo: 'Poder de administrador com rastro e com limite.', topicos: ['root x usuário comum', 'sudo e o arquivo sudoers', 'visudo e /etc/sudoers.d', 'dar só um comando a alguém', 'onde fica o registro do que foi feito'] },
-      { id: 'permissoes', titulo: 'Permissões', resumo: 'Quem pode ler, escrever e executar cada arquivo, e por quê.', topicos: ['dono, grupo e outros', 'rwx em arquivos e em diretórios', 'chmod numérico e simbólico', 'chown e chgrp', 'umask', 'SUID, SGID e sticky bit', 'ACLs com setfacl'] },
-      { id: 'links', titulo: 'Links e inodes', resumo: 'Dois nomes para o mesmo arquivo, e a diferença que isso faz.', topicos: ['inode: o arquivo por trás do nome', 'link físico (ln)', 'link simbólico (ln -s)', 'link quebrado'] },
+      pronta(aulaUsuarios),
+      pronta(aulaSudo),
+      pronta(aulaPermissoes),
+      pronta(aulaLinks),
     ],
   },
   {

@@ -28,7 +28,8 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Módulo 1 completo: distros, instalação, SSH, FHS
 - [x] Módulo 6 completo: partições, criar e montar, LVM, expandir VM, disco cheio, RAID
 - [x] Módulo 2: o terminal (8 aulas, com um shell simulado de verdade: pipes, grep, sed, awk, find, tar)
-- [ ] Módulos 3 a 5, 7 a 9
+- [x] Módulo 3: usuários e permissões (4 aulas, com contas, sudo, chmod, ACL e links de verdade no terminal)
+- [ ] Módulos 4, 5, 7, 8 e 9
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 
 ## Fase 1: Linux real no navegador ← próxima

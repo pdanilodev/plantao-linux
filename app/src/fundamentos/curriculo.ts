@@ -29,6 +29,10 @@ import { aulaLogs } from './aulaLogs'
 import { aulaDesempenho } from './aulaDesempenho'
 import { aulaHardware } from './aulaHardware'
 import { aulaSysctl } from './aulaSysctl'
+import { aulaRedes } from './aulaRedes'
+import { aulaConfigurarRede } from './aulaConfigurarRede'
+import { aulaDns } from './aulaDns'
+import { aulaDhcp } from './aulaDhcp'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -122,10 +126,10 @@ export const MODULOS: Modulo[] = [
     numero: 7, id: 'redes', titulo: 'Redes',
     resumo: 'Como as máquinas se acham e conversam, e como configurar, nomear, sincronizar e proteger cada uma.',
     itens: [
-      { id: 'redes', titulo: 'Fundamentos de rede', resumo: 'IP, máscara, gateway e rotas, e as ferramentas para ver tudo isso.', topicos: ['IP, máscara e CIDR', 'gateway e rotas', 'ip addr e ip route', 'ping, traceroute e ss', 'portas e quem está escutando'] },
-      { id: 'configurar-rede', titulo: 'Configurar a rede', resumo: 'Dar IP fixo, trocar DNS e não perder o acesso no meio.', topicos: ['NetworkManager e nmcli', 'netplan no Ubuntu', 'interfaces no Debian', 'testar antes de aplicar'] },
-      { id: 'dns', titulo: 'DNS', resumo: 'Como um nome vira IP, e por que "é sempre o DNS".', topicos: ['resolução passo a passo', '/etc/hosts e /etc/resolv.conf', 'dig e host', 'registros A, AAAA, CNAME, MX e TXT', 'TTL e cache', 'servidor DNS com BIND'] },
-      { id: 'dhcp', titulo: 'DHCP', resumo: 'Como uma máquina ganha IP sozinha ao entrar na rede.', topicos: ['as quatro mensagens do DHCP', 'lease e renovação', 'servidor DHCP', 'reserva de IP por MAC'] },
+      pronta(aulaRedes),
+      pronta(aulaConfigurarRede),
+      pronta(aulaDns),
+      pronta(aulaDhcp),
       { id: 'ntp', titulo: 'NTP e hora', resumo: 'Por que um relógio errado derruba login, certificado e log.', topicos: ['por que a hora importa', 'timedatectl e fuso horário', 'chrony', 'conferir a sincronização'] },
       { id: 'ssh-avancado', titulo: 'SSH a fundo', resumo: 'Chaves, atalhos, túneis e cópia de arquivos.', topicos: ['~/.ssh/config', 'agente de chaves', 'scp e sftp', 'túnel com -L e -R', 'endurecer o sshd'] },
       { id: 'firewall', titulo: 'Firewall', resumo: 'Decidir o que entra e o que sai, sem se trancar do lado de fora.', topicos: ['política padrão e regras', 'nftables por baixo de tudo', 'ufw no Debian e Ubuntu', 'firewalld e zonas no Rocky', 'não perder o próprio SSH'] },

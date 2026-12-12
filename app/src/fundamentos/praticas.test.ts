@@ -19,9 +19,14 @@ import { aulaLogs } from './aulaLogs'
 import { aulaDesempenho } from './aulaDesempenho'
 import { aulaHardware } from './aulaHardware'
 import { aulaSysctl } from './aulaSysctl'
+import { aulaRedes } from './aulaRedes'
+import { aulaConfigurarRede } from './aulaConfigurarRede'
+import { aulaDns } from './aulaDns'
+import { aulaDhcp } from './aulaDhcp'
 
 
-const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl]
+
+const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl, aulaRedes, aulaConfigurarRede, aulaDns, aulaDhcp]
 const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized|Permission denied|not permitted|no terminal de prática não/
 
 describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', () => {

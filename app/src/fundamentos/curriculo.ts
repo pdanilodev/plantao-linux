@@ -21,6 +21,12 @@ import { aulaUsuarios } from './aulaUsuarios'
 import { aulaSudo } from './aulaSudo'
 import { aulaPermissoes } from './aulaPermissoes'
 import { aulaLinks } from './aulaLinks'
+import { aulaProcessos } from './aulaProcessos'
+import { aulaMemoria } from './aulaMemoria'
+import { aulaPacotes } from './aulaPacotes'
+import { aulaSystemd } from './aulaSystemd'
+import { aulaLogs } from './aulaLogs'
+import { aulaDesempenho } from './aulaDesempenho'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -81,12 +87,12 @@ export const MODULOS: Modulo[] = [
     numero: 4, id: 'sistema-rodando', titulo: 'O sistema rodando',
     resumo: 'Processos, memória, pacotes, serviços e logs: o que acontece no servidor ligado e como olhar.',
     itens: [
-      { id: 'processos', titulo: 'Processos', resumo: 'O que está rodando, quanto consome e como parar.', topicos: ['PID, pai e filho', 'ps, top e htop', 'sinais: TERM, KILL e HUP', 'nice e renice', 'jobs, bg, fg e nohup', 'processo zumbi e travado (estado D)'] },
-      { id: 'memoria', titulo: 'Memória e swap', resumo: 'Por que o Linux "usa toda a RAM" e quando isso é problema de verdade.', topicos: ['free -h e a coluna available', 'buff/cache não é memória perdida', '/proc/meminfo', 'swap: quando ajuda e quando atrapalha', 'o OOM killer e como achar quem ele matou', 'criar e ajustar swap'] },
-      { id: 'pacotes', titulo: 'Pacotes', resumo: 'Instalar, atualizar e remover sem quebrar o sistema.', topicos: ['repositórios e chaves', 'apt e dpkg', 'dnf e rpm', 'dependências', 'atualizações de segurança', 'segurar a versão de um pacote'] },
-      { id: 'systemd', titulo: 'Serviços com systemd', resumo: 'Subir, parar e consertar serviços, e escrever o seu.', topicos: ['units: service, timer, mount e target', 'systemctl start, stop, restart, enable e status', 'por que um serviço não sobe', 'escrever uma unit simples', 'dependências e ordem de subida'] },
-      { id: 'logs', titulo: 'Logs', resumo: 'Onde o sistema conta o que aconteceu.', topicos: ['journalctl: filtrar por serviço, boot e prioridade', '/var/log e o rsyslog', 'auth.log e secure', 'logrotate', 'achar o erro certo no meio do barulho'] },
-      { id: 'desempenho', titulo: 'Desempenho', resumo: 'Descobrir se o gargalo é CPU, memória ou disco.', topicos: ['load average de verdade', 'vmstat e iostat', 'iowait', 'quem está consumindo o quê', 'sar e o histórico'] },
+      pronta(aulaProcessos),
+      pronta(aulaMemoria),
+      pronta(aulaPacotes),
+      pronta(aulaSystemd),
+      pronta(aulaLogs),
+      pronta(aulaDesempenho),
     ],
   },
   {

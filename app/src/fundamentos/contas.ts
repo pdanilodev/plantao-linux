@@ -95,7 +95,9 @@ export class ShellContas extends ShellAula {
     this.fixar('/tmp', 0o1777)
     this.fixar('/etc/sudoers.d', 0o750)
     this.mkdirp('/var/log')
-    this.colocar(deb ? '/var/log/auth.log' : '/var/log/secure', { t: 'f', c: '', dono: deb ? 'syslog' : 'root', grupo: 'adm', modo: 0o640 })
+    const logAuth = deb ? '/var/log/auth.log' : '/var/log/secure'
+    const existente = this.no(logAuth)
+    this.colocar(logAuth, { t: 'f', c: existente?.t === 'f' ? existente.c : '', dono: deb ? 'syslog' : 'root', grupo: 'adm', modo: 0o640 })
     for (const nome of Object.keys(this.usuarios)) {
       const n = this.no(this.usuarios[nome].home)
       if (n?.t === 'd' && nome !== 'root' && this.usuarios[nome].home.startsWith('/home/')) { n.dono = nome; n.modo = deb ? 0o755 : 0o700 }

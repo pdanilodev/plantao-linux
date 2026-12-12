@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AULAS_PRONTAS } from '../fundamentos/curriculo'
 import type { Progresso } from '../progresso/progresso'
 import { link } from '../rotas'
@@ -15,6 +15,23 @@ export function BarraTopo({ ativa, aoAbrirProgresso, progresso }: { ativa: 'inic
   const feitas = progresso?.aulas ?? {}
   const n = AULAS_PRONTAS.filter((i) => feitas[i.id] !== undefined).length
   const [rolou, setRolou] = useState(false)
+  const nav = useRef<HTMLElement>(null)
+  const [marca, setMarca] = useState<{ x: number; w: number }>()
+
+  // A marca laranja segue o link ativo, medido de verdade (os nomes têm larguras diferentes).
+  useLayoutEffect(() => {
+    const el = nav.current
+    if (!el) return
+    const medir = () => {
+      const a = el.querySelector<HTMLElement>('a[aria-current="page"]')
+      setMarca(a ? { x: a.offsetLeft, w: a.offsetWidth } : undefined)
+    }
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    document.fonts?.ready.then(medir)
+    return () => ro.disconnect()
+  }, [ativa])
 
   useEffect(() => {
     const ver = () => setRolou(window.scrollY > 12)
@@ -30,8 +47,8 @@ export function BarraTopo({ ativa, aoAbrirProgresso, progresso }: { ativa: 'inic
           <img src="./favicon.svg" width="26" height="26" alt="" />
           <span>plantão<b>.</b>linux</span>
         </a>
-        <nav aria-label="Seções" className="topo-nav" style={{ ['--i' as string]: SECOES.findIndex((s) => s.id === ativa) }}>
-          <span className="topo-nav-marca" aria-hidden />
+        <nav aria-label="Seções" className="topo-nav" ref={nav}>
+          {marca && <span className="topo-nav-marca" aria-hidden style={{ transform: `translateX(${marca.x}px)`, width: marca.w }} />}
           {SECOES.map((s) => (
             <a key={s.id} href={s.href} aria-current={ativa === s.id ? 'page' : undefined}>{s.nome}</a>
           ))}

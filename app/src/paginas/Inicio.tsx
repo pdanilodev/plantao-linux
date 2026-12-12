@@ -200,7 +200,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
         <div className="rp-autor">
           <div className="rotulo">quem faz</div>
           <div className="rp-pessoa">
-            <span className="rp-foto"><span>PD</span><img src="https://github.com/pdanilodev.png?size=160" alt="" width="64" height="64" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
+            <span className="rp-foto"><span>PD</span><img src="https://avatars.githubusercontent.com/pdanilodev?s=160" alt="Foto do Pablo Danilo" width="64" height="64" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
             <div>
               <b>Pablo Danilo</b>
               <span>engenheiro DevOps · @pdanilodev</span>

@@ -33,6 +33,9 @@ import { aulaRedes } from './aulaRedes'
 import { aulaConfigurarRede } from './aulaConfigurarRede'
 import { aulaDns } from './aulaDns'
 import { aulaDhcp } from './aulaDhcp'
+import { aulaNtp } from './aulaNtp'
+import { aulaSshAvancado } from './aulaSshAvancado'
+import { aulaFirewall } from './aulaFirewall'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -130,9 +133,9 @@ export const MODULOS: Modulo[] = [
       pronta(aulaConfigurarRede),
       pronta(aulaDns),
       pronta(aulaDhcp),
-      { id: 'ntp', titulo: 'NTP e hora', resumo: 'Por que um relógio errado derruba login, certificado e log.', topicos: ['por que a hora importa', 'timedatectl e fuso horário', 'chrony', 'conferir a sincronização'] },
-      { id: 'ssh-avancado', titulo: 'SSH a fundo', resumo: 'Chaves, atalhos, túneis e cópia de arquivos.', topicos: ['~/.ssh/config', 'agente de chaves', 'scp e sftp', 'túnel com -L e -R', 'endurecer o sshd'] },
-      { id: 'firewall', titulo: 'Firewall', resumo: 'Decidir o que entra e o que sai, sem se trancar do lado de fora.', topicos: ['política padrão e regras', 'nftables por baixo de tudo', 'ufw no Debian e Ubuntu', 'firewalld e zonas no Rocky', 'não perder o próprio SSH'] },
+      pronta(aulaNtp),
+      pronta(aulaSshAvancado),
+      pronta(aulaFirewall),
     ],
   },
   {

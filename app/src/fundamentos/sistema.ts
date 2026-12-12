@@ -167,7 +167,7 @@ export class ShellSistema extends ShellContas {
     return `Dec 12 09:${String(20 + Math.floor(this.relogioJ / 60)).padStart(2, '0')}:${String(this.relogioJ % 60).padStart(2, '0')}`
   }
 
-  private registrarJ(unit: string, prio: number, msg: string) {
+  protected registrarJ(unit: string, prio: number, msg: string) {
     this.journal.push({ t: this.hora(), unit, prio, msg })
   }
 

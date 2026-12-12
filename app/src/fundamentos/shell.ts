@@ -410,6 +410,14 @@ export class ShellAula {
       case 'true': return ok('')
       case 'false': return { out: '', err: '', cod: 1 }
       case 'clear': return ok('')
+      case 'printf': {
+        const esc = (x: string) => x.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\\\/g, '\\')
+        let fmt = esc(a[0] ?? '')
+        const resto = a.slice(1)
+        let k = 0
+        fmt = fmt.replace(/%[sd]/g, () => resto[k++] ?? '')
+        return { out: fmt, err: '', cod: 0 }
+      }
       case 'echo': {
         const n = a[0] === '-n'
         const s = (n ? a.slice(1) : a).join(' ')

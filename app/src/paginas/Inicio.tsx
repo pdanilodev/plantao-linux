@@ -1,111 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
 import { conteudo } from '../dados/conteudo'
-import { ACCESS_LOG } from '../fundamentos/aulaPipes'
 import { AULAS_PRONTAS, ITENS, MODULOS, proximaAula } from '../fundamentos/curriculo'
-import { manuais } from '../fundamentos/manuais'
-import { ShellAula } from '../fundamentos/shell'
 import type { Progresso } from '../progresso/progresso'
 import { link } from '../rotas'
-
-// ---------- o terminal da vitrine ----------
-
-const ROTEIRO = [
-  'cat chamado.txt',
-  "grep -c ' 500 ' /var/log/nginx/access.log",
-  "awk '$9 == 500 {print $4}' /var/log/nginx/access.log | cut -d: -f2 | sort | uniq -c",
-]
-const SUGESTOES = ['ls -l', 'df -h', 'man grep', "grep ' 404 ' /var/log/nginx/access.log | wc -l"]
-
-/** Um terminal de verdade (simulado) logo na entrada: digita um diagnóstico sozinho e depois passa a vez. */
-function TerminalVitrine() {
-  const shell = useMemo(
-    () => new ShellAula({
-      host: 'loja-01',
-      man: manuais,
-      arquivos: {
-        '/home/marina/chamado.txt': '#1042 · O site da loja está dando erro desde as 9h.\n  Lúcia, produto\n',
-        '/home/marina/notas.txt': 'olhar o deploy das 9h\n',
-        '/var/log/nginx/access.log': ACCESS_LOG,
-      },
-    }),
-    [],
-  )
-  const [linhas, setLinhas] = useState<{ p?: string; t: string }[]>([])
-  const [digitando, setDigitando] = useState('')
-  const [suaVez, setSuaVez] = useState(false)
-  const [entrada, setEntrada] = useState('')
-  const tela = useRef<HTMLDivElement>(null)
-  const campo = useRef<HTMLInputElement>(null)
-  const prompt = shell.prompt()
-
-  // O roteiro: digita cada comando letra por letra e mostra a saída real do shell.
-  useEffect(() => {
-    const reduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    let vivo = true
-    const esperar = (ms: number) => new Promise((r) => setTimeout(r, reduzido ? 0 : ms))
-    ;(async () => {
-      await esperar(500)
-      for (const cmd of ROTEIRO) {
-        for (let i = 1; i <= cmd.length && vivo; i++) { setDigitando(cmd.slice(0, i)); await esperar(cmd.length > 40 ? 18 : 38) }
-        await esperar(260)
-        if (!vivo) return
-        const saida = shell.rodar(cmd).replace(/\n$/, '')
-        setDigitando('')
-        setLinhas((l) => [...l, { p: prompt, t: cmd }, ...(saida ? [{ t: saida }] : [])])
-        await esperar(900)
-      }
-      if (vivo) setSuaVez(true)
-    })()
-    return () => { vivo = false }
-  }, [shell, prompt])
-
-  useEffect(() => { tela.current?.scrollTo({ top: tela.current.scrollHeight }) }, [linhas, digitando, suaVez])
-
-  const rodar = (cmd: string) => {
-    if (!cmd.trim()) return
-    if (cmd.trim() === 'clear') { setLinhas([]); setEntrada(''); return }
-    const saida = shell.rodar(cmd).replace(/\n$/, '')
-    setLinhas((l) => [...l, { p: shell.prompt(), t: cmd }, ...(saida ? [{ t: saida }] : [])].slice(-60))
-    setEntrada('')
-  }
-
-  return (
-    <div className="vitrine">
-      <div className="janela" onClick={() => campo.current?.focus()}>
-        <div className="janela-barra"><i /><i /><i /><span>marina@loja-01: ~</span><em className={suaVez ? 'vivo' : ''}>{suaVez ? '● sua vez' : 'diagnosticando…'}</em></div>
-        <div className="janela-tela" ref={tela}>
-          {linhas.map((l, i) => (
-            <div key={i} className={l.p ? 'jl-cmd' : 'jl-saida'}>{l.p && <span className="v">{l.p} </span>}{l.t}</div>
-          ))}
-          {!suaVez ? (
-            <div className="jl-cmd"><span className="v">{prompt} </span>{digitando}<span className="cursor">▌</span></div>
-          ) : (
-            <label className="jl-cmd jl-entrada">
-              <span className="v">{shell.prompt()} </span>
-              <input
-                ref={campo}
-                value={entrada}
-                onChange={(e) => setEntrada(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') rodar(entrada)
-                  if (e.key === 'Tab') { e.preventDefault(); setEntrada(shell.completar(entrada)) }
-                }}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                aria-label="Digite um comando"
-              />
-            </label>
-          )}
-        </div>
-      </div>
-      <div className={`vitrine-pe ${suaVez ? 'mostrar' : ''}`}>
-        <span>Experimente:</span>
-        {SUGESTOES.map((s) => <button key={s} onClick={() => { rodar(s); campo.current?.focus() }}>{s}</button>)}
-      </div>
-    </div>
-  )
-}
+import { Diario, EscalaPlantao } from './Escala'
 
 // ---------- mini-ilustrações de "como é uma aula" ----------
 
@@ -153,7 +50,6 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
   const resolvidos = Object.keys(progresso.resolvidos).length
   const comecou = nFeitas > 0 || resolvidos > 0
   const chamados = conteudo.chamados.filter((c) => !c.rascunho).length
-  const modulosProntos = MODULOS.filter((m) => m.itens.every((i) => i.aula)).length
 
   return (
     <main className="inicio">
@@ -176,18 +72,13 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
               <span>{nFeitas} de {AULAS_PRONTAS.length} aulas prontas concluídas · {resolvidos} {resolvidos === 1 ? 'chamado resolvido' : 'chamados resolvidos'}</span>
             </div>
           ) : (
-            <p className="heroi-nota">Sem cadastro. O terminal desta página é de verdade: espere ele terminar o diagnóstico e digite.</p>
+            <p className="heroi-nota">Sem cadastro, sem instalar nada. Clique num chamado da escala para ver a aula que ensina a resolver.</p>
           )}
         </div>
-        <TerminalVitrine />
+        <EscalaPlantao />
       </section>
 
-      <section className="numeros" aria-label="O projeto em números">
-        <div><b>{AULAS_PRONTAS.length}<small>/{ITENS.length}</small></b><span>aulas prontas, {modulosProntos} módulos completos</span></div>
-        <div><b>{chamados}</b><span>chamados no plantão</span></div>
-        <div><b>2</b><span>famílias lado a lado: Debian e Rocky</span></div>
-        <div><b>0</b><span>coisas para instalar: tudo no navegador</span></div>
-      </section>
+      <Diario />
 
       <section className="caminhos">
         <a className="caminho" href={link.aprender}>
@@ -291,9 +182,33 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
         </div>
       </section>
 
-      <footer className="rodape-inicio">
-        <span>plantão.linux é um projeto aberto, licença MIT. Feito em português, para quem está começando e para quem já está de plantão.</span>
-        <a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer">Código no GitHub</a>
+      <footer className="rodape-projeto">
+        <div className="rp-autor">
+          <div className="rotulo">quem faz</div>
+          <div className="rp-pessoa">
+            <span className="rp-foto"><span>PD</span><img src="https://github.com/pdanilodev.png?size=160" alt="" width="64" height="64" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
+            <div>
+              <b>Pablo Danilo</b>
+              <span>@pdanilodev</span>
+            </div>
+          </div>
+          <p>Trabalho com infraestrutura, atendendo chamados de storage, memória e expansão de RAM, e estou aprendendo Linux no dia a dia. O plantão.linux é o material que eu queria ter tido quando comecei: em português, prático e com cara de trabalho de verdade. Fiz para estudar e para ajudar quem está no mesmo caminho.</p>
+          <a className="rp-link" href="https://github.com/pdanilodev" target="_blank" rel="noreferrer">Meu GitHub →</a>
+        </div>
+        <div className="rp-colabore">
+          <div className="rotulo">colabore</div>
+          <h2>O projeto é aberto, e cresce com quem usa</h2>
+          <ul>
+            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?title=Erro%20na%20aula%3A%20&labels=correcao" target="_blank" rel="noreferrer"><b>Achou um erro?</b><span>Abra uma issue com o nome da aula e o trecho. Correção de texto também vale.</span></a></li>
+            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?title=Ideia%20de%20chamado%3A%20&labels=chamado" target="_blank" rel="noreferrer"><b>Viveu um problema real no trabalho?</b><span>Conte como foi: ele pode virar um caso de "como quebra" ou um chamado do plantão.</span></a></li>
+            <li><a href="https://github.com/pdanilodev/plantao-linux/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer"><b>Quer escrever código ou aulas?</b><span>O guia de contribuição explica como rodar o projeto e o padrão das aulas.</span></a></li>
+            <li><a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer"><b>Gostou?</b><span>Uma estrela no GitHub ajuda o projeto a chegar em mais gente.</span></a></li>
+          </ul>
+        </div>
+        <div className="rp-base">
+          <span>plantão<b>.</b>linux · licença MIT · feito em português</span>
+          <nav><a href={link.inicio}>Início</a><a href={link.aprender}>Aprender</a><a href={link.plantao}>Praticar</a><a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer">GitHub</a></nav>
+        </div>
       </footer>
     </main>
   )

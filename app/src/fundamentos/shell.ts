@@ -5,8 +5,8 @@
  */
 
 export type No =
-  | { t: 'd'; f: Record<string, No>; dono?: string; dias?: number }
-  | { t: 'f'; c: string; tam?: number; dias?: number; dono?: string; perm?: string }
+  | { t: 'd'; f: Record<string, No>; dono?: string; dias?: number; grupo?: string; modo?: number; acl?: Record<string, string> }
+  | { t: 'f'; c: string; tam?: number; dias?: number; dono?: string; perm?: string; grupo?: string; modo?: number; acl?: Record<string, string> }
   | { t: 'l'; alvo: string }
 
 export interface ArquivoInicial {
@@ -16,6 +16,7 @@ export interface ArquivoInicial {
   dono?: string
   perm?: string
   link?: string
+  grupo?: string
 }
 
 export interface PaginaMan {
@@ -32,6 +33,17 @@ const data = (dias = 0) => {
   const dia = String(d.getDate()).padStart(2, ' ')
   return dias > 180 ? `${MESES[d.getMonth()]} ${dia}  ${d.getFullYear()}` : `${MESES[d.getMonth()]} ${dia} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
+/** '-rw-r--r--' ou 'rw-r--r--' para o número (0o644), com SUID/SGID/sticky. */
+export const modoDe = (p: string) => {
+  const r = p.length === 10 ? p.slice(1) : p
+  let m = 0
+  for (let i = 0; i < 9; i++) if (r[i] !== '-' && r[i] !== 'S' && r[i] !== 'T') m |= 1 << (8 - i)
+  if (/[sS]/.test(r[2])) m |= 0o4000
+  if (/[sS]/.test(r[5])) m |= 0o2000
+  if (/[tT]/.test(r[8])) m |= 0o1000
+  return m
+}
+
 export const humano = (b: number) => {
   if (b < 1024) return `${b}`
   const u = ['K', 'M', 'G', 'T']
@@ -66,8 +78,8 @@ export class ShellAula {
     for (const [c, v] of Object.entries(opts.arquivos ?? {})) {
       const a = typeof v === 'string' ? { c: v } : v
       if (a.link) this.colocar(c, { t: 'l', alvo: a.link })
-      else if (c.endsWith('/')) this.mkdirp(c.slice(0, -1), a.dono)
-      else this.colocar(c, { t: 'f', c: a.c ?? '', tam: a.tam, dias: a.dias, dono: a.dono ?? (c.startsWith('/home/marina') ? 'marina' : 'root'), perm: a.perm })
+      else if (c.endsWith('/')) { this.mkdirp(c.slice(0, -1), a.dono); const d = this.no(c.slice(0, -1)); if (d?.t === 'd') { if (a.grupo) d.grupo = a.grupo; if (a.perm) d.modo = modoDe(a.perm) } }
+      else this.colocar(c, { t: 'f', c: a.c ?? '', tam: a.tam, dias: a.dias, dono: a.dono ?? (c.startsWith('/home/marina') ? 'marina' : 'root'), perm: a.perm, grupo: a.grupo })
     }
     for (const p of opts.man ?? []) this.man[p.nome] = p
     this.cwd = opts.cwd ?? '/home/marina'
@@ -150,6 +162,32 @@ export class ShellAula {
       n.tam = undefined
       n.dias = 0
     } else this.colocar(a, { t: 'f', c: conteudo, dono: this.user })
+  }
+
+  /** Ganchos para o shell com contas e permissões (ShellContas). Aqui, tudo é permitido. */
+  protected negaEscrita(_caminho: string): boolean { return false }
+  protected colunas(n: No, cam: string): string {
+    const perm = n.t === 'd' ? 'drwxr-xr-x' : n.t === 'l' ? 'lrwxrwxrwx' : n.perm ?? '-rw-r--r--'
+    const dono = n.t === 'l' ? 'root' : n.dono ?? (cam.startsWith('/home/marina') ? 'marina' : 'root')
+    return `${perm} ${this.ligacoes(n)} ${dono.padEnd(6)} ${dono.padEnd(6)}`
+  }
+  private inodes = new WeakMap<No, number>()
+  private proxInode = 131074
+  inode(n: No) {
+    if (!this.inodes.has(n)) this.inodes.set(n, this.proxInode += 17)
+    return this.inodes.get(n)!
+  }
+  /** Quantos nomes apontam para o mesmo nó (links físicos). Diretórios: 2 + subdiretórios. */
+  ligacoes(n: No) {
+    if (n.t === 'd') return 2 + Object.values(n.f).filter((x) => x.t === 'd').length
+    if (n.t === 'l') return 1
+    let k = 0
+    this.andarNos(this.raiz, (x) => { if (x === n) k++ })
+    return Math.max(1, k)
+  }
+  andarNos(n: No, f: (n: No) => void) {
+    f(n)
+    if (n.t === 'd') for (const x of Object.values(n.f)) this.andarNos(x, f)
   }
 
   /** Todos os caminhos abaixo de c (inclusive), com profundidade. */
@@ -336,6 +374,7 @@ export class ShellAula {
       if (destino === '/dev/null') return { out: '', err }
       const a = this.abs(destino)
       if (this.no(a)?.t === 'd') return { out: '', err: err + `bash: ${destino}: Is a directory\n` }
+      if (this.negaEscrita(a)) { this.status = 1; return { out: '', err: err + `bash: ${destino}: Permission denied\n` } }
       const pai = this.no(a.slice(0, a.lastIndexOf('/')) || '/')
       if (pai?.t !== 'd') return { out: '', err: err + `bash: ${destino}: No such file or directory\n` }
       this.escrever(a, out, anexar)
@@ -344,7 +383,7 @@ export class ShellAula {
     return { out, err }
   }
 
-  private comando(args: string[], entrada?: string): { out: string; err: string; cod: number } {
+  protected comando(args: string[], entrada?: string): { out: string; err: string; cod: number } {
     const [cmd0, ...a] = args
     const cmd = cmd0 === 'sudo' ? a.shift() ?? '' : cmd0
     const ok = (out: string) => ({ out: out && !out.endsWith('\n') ? out + '\n' : out, err: '', cod: 0 })
@@ -522,11 +561,26 @@ export class ShellAula {
         return ok(log.join('\n'))
       }
       case 'ln': {
-        if (!flags('s')) return falha('ln: links físicos não existem no terminal de prática; use ln -s')
         const [alvo, nome] = naoOp
+        if (!flags('s')) {
+          if (!alvo || !nome) return falha('ln: missing file operand')
+          const orig = this.no(this.abs(alvo), false)
+          if (!orig) return falha(`ln: failed to access '${alvo}': No such file or directory`)
+          if (orig.t === 'd') return falha(`ln: ${alvo}: hard link not allowed for directory`)
+          const destinoDir = this.no(this.abs(nome))?.t === 'd'
+          const c2 = destinoDir ? `${this.abs(nome)}/${alvo.split('/').pop()}` : this.abs(nome)
+          if (this.no(c2, false)) return falha(`ln: failed to create hard link '${nome}': File exists`)
+          this.colocar(c2, orig)
+          return ok('')
+        }
         if (!alvo || !nome) return falha('ln: missing file operand')
-        const c = this.abs(nome)
-        if (this.no(c, false)) return falha(`ln: failed to create symbolic link '${nome}': File exists`)
+        let c = this.abs(nome)
+        // Sem -n, se o nome já é (ou aponta para) uma pasta, o link é criado DENTRO dela.
+        if (!flags('n') && this.no(c)?.t === 'd') c = `${c}/${alvo.replace(/\/$/, '').split('/').pop()}`
+        if (this.no(c, false)) {
+          if (!flags('f')) return falha(`ln: failed to create symbolic link '${nome}': File exists`)
+          this.tirar(c)
+        }
         this.colocar(c, { t: 'l', alvo })
         return ok('')
       }
@@ -534,7 +588,7 @@ export class ShellAula {
         const c = this.abs(naoOp[0] ?? '')
         const n = this.no(c, false)
         if (n?.t !== 'l') return flags('f') ? ok(c) : { out: '', err: '', cod: 1 }
-        return ok(flags('f') ? this.abs(n.alvo) : n.alvo)
+        return ok(flags('f') ? (n.alvo.startsWith('/') ? this.abs(n.alvo) : this.abs(c.slice(0, c.lastIndexOf('/') + 1) + n.alvo)) : n.alvo)
       }
       case 'file': {
         return ok(naoOp.map((x) => {
@@ -725,12 +779,12 @@ export class ShellAula {
     const ordemS = a.some((x) => /^-[a-zA-Z]*S/.test(x))
     const alvos = a.filter((x) => !x.startsWith('-'))
     const lista = alvos.length ? alvos : ['.']
+    const comInode = a.some((x) => /^-[a-zA-Z]*i/.test(x))
+    const ino = (n: No) => (comInode ? `${this.inode(n)} ` : '')
     const linhaLonga = (nome: string, n: No, cam: string) => {
-      const perm = n.t === 'd' ? 'drwxr-xr-x' : n.t === 'l' ? 'lrwxrwxrwx' : n.perm ?? '-rw-r--r--'
-      const dono = n.t === 'l' ? 'root' : n.dono ?? (cam.startsWith('/home/marina') ? 'marina' : 'root')
       const t = tamDe(n)
       const dias = n.t === 'l' ? 900 : n.dias ?? 0
-      return `${perm} 1 ${dono.padEnd(6)} ${dono.padEnd(6)} ${(h ? humano(t) : String(t)).padStart(h ? 4 : 7)} ${data(dias)} ${nome}${n.t === 'l' ? ` -> ${n.alvo}` : ''}`
+      return `${ino(n)}${this.colunas(n, cam)} ${(h ? humano(t) : String(t)).padStart(h ? 4 : 7)} ${data(dias)} ${nome}${n.t === 'l' ? ` -> ${n.alvo}` : ''}`
     }
     const blocos: string[] = []
     const soltos: string[] = []
@@ -739,13 +793,13 @@ export class ShellAula {
       const c = this.abs(x)
       const n = this.no(c)
       if (!n) { err += `ls: cannot access '${x}': No such file or directory\n`; continue }
-      if (n.t !== 'd' || so) { soltos.push(longo ? linhaLonga(x, this.no(c, false) ?? n, c) : x); continue }
+      if (n.t !== 'd' || so) { soltos.push(longo ? linhaLonga(x, this.no(c, false) ?? n, c) : ino(this.no(c, false) ?? n) + x); continue }
       let nomes = Object.keys(n.f).filter((k) => todos || !k.startsWith('.')).sort()
       if (ordemT) nomes.sort((p, q) => ((n.f[p] as { dias?: number }).dias ?? 0) - ((n.f[q] as { dias?: number }).dias ?? 0))
       if (ordemS) nomes.sort((p, q) => tamDe(n.f[q]) - tamDe(n.f[p]))
       if (a.some((x2) => /^-[a-zA-Z]*r/.test(x2))) nomes.reverse()
       if (todos) nomes = ['.', '..', ...nomes]
-      const itens = nomes.map((k) => (longo ? linhaLonga(k, k === '.' || k === '..' ? n : n.f[k], `${c}/${k}`) : k))
+      const itens = nomes.map((k) => (longo ? linhaLonga(k, k === '.' || k === '..' ? n : n.f[k], `${c}/${k}`) : ino(k in n.f ? n.f[k] : n) + k))
       const total = longo ? `total ${Math.ceil(nomes.reduce((s, k) => s + (k in n.f ? tamDe(n.f[k]) : 4096), 0) / 1024)}\n` : ''
       blocos.push((lista.length > 1 ? `${x}:\n` : '') + total + itens.join(longo ? '\n' : '  '))
     }
@@ -975,6 +1029,7 @@ export class ShellAula {
       const op = a[k]
       const v = a[k + 1]
       if (op === '-name' || op === '-iname') { const r = new RegExp(globRe(v).source, op === '-iname' ? 'i' : ''); testes.push((c) => r.test(c.split('/').pop() || '/')); k++ }
+      else if (op === '-xtype' && v === 'l') { testes.push((c, n) => n.t === 'l' && !this.no(c)); k++ }
       else if (op === '-type') { testes.push((_, n) => (v === 'd' ? n.t === 'd' : v === 'l' ? n.t === 'l' : n.t === 'f')); k++ }
       else if (op === '-size') {
         const m = v.match(/^([+-]?)(\d+)([ckMG]?)$/)

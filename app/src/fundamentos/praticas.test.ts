@@ -7,11 +7,15 @@ import { aulaPipes } from './aulaPipes'
 import { aulaTexto } from './aulaTexto'
 import { aulaEncontrar } from './aulaEncontrar'
 import { aulaCompactacao } from './aulaCompactacao'
+import { aulaUsuarios } from './aulaUsuarios'
+import { aulaSudo } from './aulaSudo'
+import { aulaPermissoes } from './aulaPermissoes'
+import { aulaLinks } from './aulaLinks'
 
-const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao]
-const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized/
+const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks]
+const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized|Permission denied|not permitted|no terminal de prática não/
 
-describe('módulo 2: as tarefas do terminal funcionam no shell da aula', () => {
+describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', () => {
   for (const aula of AULAS) {
     it(aula.id, () => {
       const p = aula.pratica!

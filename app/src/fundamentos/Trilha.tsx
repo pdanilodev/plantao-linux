@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Progresso } from '../progresso/progresso'
+import { Anel } from '../componentes/Anel'
 import { link } from '../rotas'
 import { AULAS_PRONTAS, ITENS, MODULOS, proximaAula } from './curriculo'
 
@@ -47,41 +48,86 @@ export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: s
   return (
     <main className="pagina-trilha tl">
       <aside className="trilha-indice tl-indice">
-        {FASES.map((f, k) => (
-          <div key={f.nome} className="tl-indice-fase">
-            <div className="rotulo">{k + 1} · {f.nome}</div>
-            <ol>
-              {MODULOS.slice(k * 3, k * 3 + 3).map((m) => {
-                const feitasM = m.itens.filter((i) => feitas[i.id] !== undefined).length
-                const prontas = m.itens.filter((i) => i.aula).length
-                return (
-                  <li key={m.id}>
-                    <a href={link.modulo(m.id)} className={`${ativo === m.id ? 'ativo' : ''} ${prontas ? '' : 'breve'}`}>
-                      <span className="mod-num">{m.numero}</span>
-                      <span className="indice-nome">{m.titulo}</span>
-                      <span className="indice-conta">{feitasM}/{m.itens.length}</span>
-                      <span className="tl-mini-barra">
-                        <i className="pronta" style={{ width: `${(prontas / m.itens.length) * 100}%` }} />
-                        <i className="feita" style={{ width: `${(feitasM / m.itens.length) * 100}%` }} />
-                      </span>
-                    </a>
-                  </li>
-                )
-              })}
-            </ol>
+        <div className="tl-ind-topo">
+          <div className="tl-ind-anel">
+            <Anel valor={nFeitas} total={AULAS_PRONTAS.length} tam={46} traco={5} />
+            <span>{AULAS_PRONTAS.length ? Math.round((nFeitas / AULAS_PRONTAS.length) * 100) : 0}%</span>
           </div>
-        ))}
+          <div>
+            <b>{nFeitas} de {AULAS_PRONTAS.length}</b>
+            <span>aulas prontas concluídas</span>
+          </div>
+        </div>
+        <nav className="tl-ind-lista" aria-label="Módulos da trilha">
+          {FASES.map((f, k) => (
+            <div key={f.nome} className="tl-indice-fase">
+              <div className="tl-ind-fase"><span>{k + 1}</span>{f.nome}</div>
+              <ol>
+                {MODULOS.slice(k * 3, k * 3 + 3).map((m) => {
+                  const feitasM = m.itens.filter((i) => feitas[i.id] !== undefined).length
+                  const prontas = m.itens.filter((i) => i.aula).length
+                  const estado = feitasM === m.itens.length ? 'completo' : prontas === m.itens.length ? 'pronto' : prontas ? 'parcial' : 'breve'
+                  const aberto = ativo === m.id
+                  return (
+                    <li key={m.id} className={aberto ? 'aberto' : ''}>
+                      <a href={link.modulo(m.id)} className={`tl-ind-mod ${estado} ${aberto ? 'ativo' : ''}`} aria-current={aberto ? 'location' : undefined}>
+                        <span className="tl-ind-num">{estado === 'completo' ? '✓' : m.numero}</span>
+                        <span className="indice-nome">{m.titulo}</span>
+                        <span className="indice-conta">{prontas ? `${feitasM}/${m.itens.length}` : 'breve'}</span>
+                      </a>
+                      {aberto && (
+                        <ol className="tl-ind-aulas">
+                          {m.itens.map((i) => {
+                            const feita = feitas[i.id] !== undefined
+                            return (
+                              <li key={i.id} className={`${feita ? 'feita' : i.aula ? 'pronta' : 'breve'} ${i.id === proxima?.id ? 'proxima' : ''}`}>
+                                {i.aula ? <a href={link.aula(i.id)}><i />{i.titulo}</a> : <span><i />{i.titulo}</span>}
+                              </li>
+                            )
+                          })}
+                        </ol>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          ))}
+        </nav>
       </aside>
 
       <div className="trilha-conteudo">
         <header className="tl-cab">
           <div className="tl-cab-texto">
-            <div className="rotulo">aprender</div>
-            <h1>A trilha</h1>
-            <p>Do primeiro contato com o Linux até os serviços que as empresas rodam em produção, numa ordem em que cada aula prepara a próxima. As aulas que ainda estão sendo escritas já mostram o que vão ensinar.</p>
+            <div className="rotulo">aprender · {MODULOS.length} módulos · {ITENS.length} aulas</div>
+            <h1>Do primeiro comando ao <em>servidor em produção</em></h1>
+            <p>Uma trilha em que cada aula prepara a próxima. As que ainda estão sendo escritas já mostram o que vão ensinar.</p>
+            <div className="tl-fases-mapa">
+              {FASES.map((f, k) => {
+                const ms = MODULOS.slice(k * 3, k * 3 + 3)
+                const itens = ms.flatMap((m) => m.itens)
+                const prontas = itens.filter((i) => i.aula).length
+                return (
+                  <a key={f.nome} href={link.modulo(ms[0].id)}>
+                    <span className="tl-fm-num">{k + 1}</span>
+                    <span className="tl-fm-texto"><b>{f.nome}</b><em>módulos {ms[0].numero} a {ms[2].numero} · {prontas}/{itens.length} prontas</em></span>
+                    <span className="tl-fm-barra"><i style={{ width: `${(prontas / itens.length) * 100}%` }} /></span>
+                  </a>
+                )
+              })}
+            </div>
           </div>
           <div className="tl-painel">
-            <div className="tl-painel-num"><b>{nFeitas}</b><span>de {AULAS_PRONTAS.length} aulas prontas concluídas</span></div>
+            <div className="tl-painel-topo">
+              <div className="tl-painel-anel">
+                <Anel valor={nFeitas} total={AULAS_PRONTAS.length} tam={84} traco={7} />
+                <span><b>{nFeitas}</b>/{AULAS_PRONTAS.length}</span>
+              </div>
+              <div className="tl-painel-num">
+                <b>{nFeitas ? `${Math.round((nFeitas / AULAS_PRONTAS.length) * 100)}% feito` : 'Tudo pela frente'}</b>
+                <span>{nFeitas ? `${nFeitas} de ${AULAS_PRONTAS.length} aulas prontas concluídas` : `${AULAS_PRONTAS.length} aulas prontas esperando por você`}</span>
+              </div>
+            </div>
             <div className="tl-segmentos" aria-hidden>
               {MODULOS.map((m) => (
                 <span key={m.id} style={{ flex: m.itens.length }} title={`Módulo ${m.numero}: ${m.titulo}`}>
@@ -94,6 +140,7 @@ export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: s
               <span><b>{completos}</b> módulos completos</span>
               <span><b>{duracao(minutosProntos)}</b> de aulas</span>
             </div>
+            <div className="legenda-pontos"><i className="feita" /> feita <i className="pronta" /> pronta <i /> em breve</div>
           </div>
         </header>
 

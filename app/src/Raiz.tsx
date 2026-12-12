@@ -36,7 +36,7 @@ export function Raiz() {
 
   return (
     <div className={`casca casca-${rota.pagina}`}>
-      <BarraTopo ativa={rota.pagina === 'inicio' ? 'inicio' : 'aprender'} aoAbrirProgresso={() => setModal(true)} />
+      <BarraTopo ativa={rota.pagina === "inicio" ? "inicio" : "aprender"} aoAbrirProgresso={() => setModal(true)} progresso={progresso} />
       {rota.pagina === 'inicio' && <Inicio progresso={progresso} />}
       {rota.pagina === 'aprender' && <Trilha progresso={progresso} modulo={rota.modulo} />}
       {rota.pagina === 'apostila' && <Apostila key={rota.modulo} moduloId={rota.modulo} />}

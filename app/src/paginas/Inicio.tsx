@@ -213,8 +213,8 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
           <div className="rotulo">colabore</div>
           <h2>O projeto é aberto, e cresce com quem usa</h2>
           <ul>
-            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?title=Erro%20na%20aula%3A%20&labels=correcao" target="_blank" rel="noreferrer"><b>Achou um erro?</b><span>Abra uma issue com o nome da aula e o trecho. Correção de texto também vale.</span></a></li>
-            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?title=Ideia%20de%20chamado%3A%20&labels=chamado" target="_blank" rel="noreferrer"><b>Viveu um problema real no trabalho?</b><span>Conte como foi: ele pode virar um caso de "como quebra" ou um chamado do plantão.</span></a></li>
+            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?template=erro-na-aula.yml" target="_blank" rel="noreferrer"><b>Achou um erro?</b><span>Abra uma issue com o nome da aula e o trecho. Correção de texto também vale.</span></a></li>
+            <li><a href="https://github.com/pdanilodev/plantao-linux/issues/new?template=caso-real.yml" target="_blank" rel="noreferrer"><b>Viveu um problema real no trabalho?</b><span>Conte como foi: ele pode virar um caso de "como quebra" ou um chamado do plantão.</span></a></li>
             <li><a href="https://github.com/pdanilodev/plantao-linux/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer"><b>Quer escrever código ou aulas?</b><span>O guia de contribuição explica como rodar o projeto e o padrão das aulas.</span></a></li>
             <li><a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer"><b>Gostou?</b><span>Uma estrela no GitHub ajuda o projeto a chegar em mais gente.</span></a></li>
           </ul>

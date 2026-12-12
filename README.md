@@ -11,7 +11,7 @@ Depois, um plantão: chamados chegando numa empresa fictícia, e você resolvend
 
 [![Site](https://img.shields.io/badge/site-plantao--linux.vercel.app-FF6B1A?style=flat-square)](https://plantao-linux.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/pdanilodev/plantao-linux/ci.yml?branch=main&style=flat-square&label=testes)](https://github.com/pdanilodev/plantao-linux/actions/workflows/ci.yml)
-[![Aulas](https://img.shields.io/badge/aulas-35%20de%2052-5FC48A?style=flat-square)](ROADMAP.md)
+[![Aulas](https://img.shields.io/badge/aulas-38%20de%2052-5FC48A?style=flat-square)](ROADMAP.md)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-7DA3C8?style=flat-square)](LICENSE)
 [![Contribuições](https://img.shields.io/badge/contribui%C3%A7%C3%B5es-bem--vindas-F2C14E?style=flat-square)](CONTRIBUTING.md)
 
@@ -108,7 +108,7 @@ Todas as aulas seguem o mesmo roteiro, testado para quem aprende melhor fazendo.
 | 4 | **O sistema rodando** | 6 | processos, memória, pacotes, systemd, logs, desempenho | ✅ |
 | 5 | **Por dentro da máquina** | 3 | boot, hardware e módulos, parâmetros do kernel | ✅ |
 | 6 | **Armazenamento** | 6 | partições, montagem, LVM, expandir disco, disco cheio, RAID | ✅ |
-| 7 | **Redes** | 7 | IP e rotas, configurar rede, DNS, DHCP, NTP, SSH a fundo, firewall | 🚧 4 de 7 |
+| 7 | **Redes** | 7 | IP e rotas, configurar rede, DNS, DHCP, NTP, SSH a fundo, firewall | ✅ |
 | 8 | **Automação e segurança** | 5 | shell script, cron e timers, backup com rsync, segurança, tmux | em breve |
 | 9 | **Serviços** | 9 | nginx, NFS, Samba, e-mail, LDAP, logs centralizados, Squid, FTP, containers | em breve |
 

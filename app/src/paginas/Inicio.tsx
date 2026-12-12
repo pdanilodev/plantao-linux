@@ -82,22 +82,36 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
 
       <section className="caminhos">
         <a className="caminho" href={link.aprender}>
-          <span className="caminho-num">1</span>
-          <div>
-            <div className="rotulo">aprender</div>
-            <h2>A trilha</h2>
-            <p>{ITENS.length} aulas em {MODULOS.length} módulos, da instalação aos serviços de rede. Cada aula tem visuais que você mexe, um caso real para diagnosticar, um terminal de prática e um teste rápido.</p>
-            <span className="caminho-link">{AULAS_PRONTAS.length} aulas prontas, as outras chegando →</span>
+          <div className="cm-topo"><span className="cm-etiqueta"><b>1</b> aprender</span><span className="cm-seta" aria-hidden>→</span></div>
+          <h2>A trilha</h2>
+          <p>{ITENS.length} aulas em {MODULOS.length} módulos, da instalação aos serviços de rede. Visuais que você mexe, um caso real para diagnosticar e um terminal em cada aula.</p>
+          <div className="cm-previa cm-modulos" aria-hidden>
+            {MODULOS.map((m) => {
+              const prontas = m.itens.filter((i) => i.aula).length
+              return (
+                <div key={m.id} className="cm-mod" title={`Módulo ${m.numero}: ${m.titulo}`}>
+                  <span className="cm-mod-barra" style={{ height: `${28 + m.itens.length * 5}px` }}><i style={{ height: `${(prontas / m.itens.length) * 100}%` }} /></span>
+                  <span className="cm-mod-num">{m.numero}</span>
+                </div>
+              )
+            })}
           </div>
+          <div className="cm-pe"><span><b>{AULAS_PRONTAS.length}</b> de {ITENS.length} aulas prontas</span><span className="cm-acao">Ver a trilha</span></div>
         </a>
         <a className="caminho" href={link.plantao}>
-          <span className="caminho-num">2</span>
-          <div>
-            <div className="rotulo">praticar</div>
-            <h2>O plantão</h2>
-            <p>Você é a pessoa de TI da Acme Cloud. Os chamados aparecem no mapa da empresa, você entra no servidor, resolve no terminal e o sistema confere se ficou certo.</p>
-            <span className="caminho-link">{chamados} chamados em {conteudo.capitulos.length} capítulos →</span>
+          <div className="cm-topo"><span className="cm-etiqueta"><b>2</b> praticar</span><span className="cm-seta" aria-hidden>→</span></div>
+          <h2>O plantão</h2>
+          <p>Você é a pessoa de TI da Acme Cloud. Os chamados chegam no mapa da empresa, você entra no servidor, resolve no terminal e o sistema confere se ficou certo.</p>
+          <div className="cm-previa cm-chamados" aria-hidden>
+            {conteudo.chamados.filter((c) => !c.rascunho).slice(0, 2).map((c, k) => (
+              <div key={c.id} className={`cm-chamado ${k ? 'atras' : ''}`}>
+                <div><span className={`cm-prio p-${c.prioridade}`}>{c.prioridade}</span><span className="cm-id">#{String(c.id).padStart(4, '0')}</span></div>
+                <b>{c.titulo}</b>
+                <span className="cm-de">{c.usuario.nome} · {c.usuario.setor} · {c.servidor}</span>
+              </div>
+            ))}
           </div>
+          <div className="cm-pe"><span><b>{chamados}</b> chamados em {conteudo.capitulos.length} capítulos</span><span className="cm-acao">Entrar no plantão</span></div>
         </a>
       </section>
 
@@ -186,13 +200,13 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
         <div className="rp-autor">
           <div className="rotulo">quem faz</div>
           <div className="rp-pessoa">
-            <span className="rp-foto"><span>PD</span><img src="https://github.com/pdanilodev.png?size=160" alt="" width="64" height="64" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
+            <span className="rp-foto"><span>PD</span><img src="https://avatars.githubusercontent.com/pdanilodev?s=160" alt="Foto do Pablo Danilo" width="64" height="64" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
             <div>
               <b>Pablo Danilo</b>
-              <span>@pdanilodev</span>
+              <span>engenheiro DevOps · @pdanilodev</span>
             </div>
           </div>
-          <p>Trabalho com infraestrutura, atendendo chamados de storage, memória e expansão de RAM, e estou aprendendo Linux no dia a dia. O plantão.linux é o material que eu queria ter tido quando comecei: em português, prático e com cara de trabalho de verdade. Fiz para estudar e para ajudar quem está no mesmo caminho.</p>
+          <p>Sou engenheiro DevOps e gosto de criar projetos que ajudem a comunidade. O plantão.linux é um deles: um jeito aberto, em português e com cara de trabalho de verdade de aprender Linux.</p>
           <a className="rp-link" href="https://github.com/pdanilodev" target="_blank" rel="noreferrer">Meu GitHub →</a>
         </div>
         <div className="rp-colabore">

@@ -1888,3 +1888,92 @@ code.qcl-ls { justify-self: start; font-size: 15px !important; padding: 8px 12px
   .tl-indice .indice-conta { display: none; }
 }
 .cp-bit.on { color: var(--ciano); background: rgba(255, 107, 26, 0.14); border-color: rgba(255, 107, 26, 0.6); }
+
+/* ---------- barra do topo, versão 2 ---------- */
+.barra-topo { background: rgba(18, 19, 21, 0.8); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); }
+.barra-topo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 107, 26, 0.35), transparent); pointer-events: none; }
+.barra-topo nav a { position: relative; }
+.barra-topo nav a[aria-current='page'] { background: rgba(255, 255, 255, 0.06); }
+.barra-topo nav a[aria-current='page']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -11px; height: 2px; border-radius: 2px; background: var(--ciano); }
+.barra-topo-acoes { align-items: center; gap: 8px; }
+.topo-github { display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 9px; color: var(--t2); text-decoration: none; font-size: 12.5px; }
+.topo-github:hover { color: var(--t1); background: rgba(255, 255, 255, 0.05); }
+.topo-progresso { display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--borda-forte); background: rgba(255, 255, 255, 0.03); color: var(--t1); font-size: 12.5px; transition: border-color 0.2s; }
+.topo-progresso:hover { border-color: rgba(255, 107, 26, 0.55); }
+.topo-progresso span { font: 11.5px var(--mono); color: var(--t3); }
+.topo-progresso span b { color: var(--t1); font-weight: 600; }
+.topo-progresso em { font-style: normal; padding-left: 8px; border-left: 1px solid var(--borda-forte); }
+@media (max-width: 860px) {
+  .topo-github span, .topo-progresso em { display: none; }
+  .barra-topo nav a[aria-current='page']::after { bottom: -9px; }
+}
+
+/* ---------- cabeçalho da trilha, versão 3 ---------- */
+.tl-cab { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; gap: 24px; margin-bottom: 20px; }
+.tl-cab h1 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.06; letter-spacing: -0.035em; margin: 10px 0 12px; max-width: 640px; font-weight: 650; }
+.tl-cab h1 em { font-style: normal; color: var(--ciano); }
+.tl-fases-mapa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.tl-fases-mapa a { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; align-items: center; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--borda); background: rgba(255, 255, 255, 0.02); color: var(--t1); text-decoration: none; transition: border-color 0.2s, transform 0.2s var(--mola); }
+.tl-fases-mapa a:hover { border-color: rgba(255, 107, 26, 0.5); transform: translateY(-1px); }
+.tl-fm-num { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 107, 26, 0.12); color: var(--ciano); font: 600 11px var(--mono); }
+.tl-fm-texto { display: grid; min-width: 0; }
+.tl-fm-texto b { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-fm-texto em { font: 10.5px var(--mono); font-style: normal; color: var(--t3); }
+.tl-fm-barra { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.tl-fm-barra i { display: block; height: 100%; background: rgba(255, 107, 26, 0.6); }
+.tl-painel { align-content: space-between; background: radial-gradient(120% 90% at 100% 0%, rgba(95, 196, 138, 0.08), transparent 60%), var(--vidro); }
+.tl-painel-topo { display: flex; align-items: center; gap: 14px; }
+.tl-painel-anel { position: relative; width: 84px; height: 84px; flex: none; }
+.tl-painel-anel span { position: absolute; inset: 0; display: grid; place-items: center; font: 12px var(--mono); color: var(--t3); }
+.tl-painel-anel span b { font: 600 22px var(--sans); color: var(--t1); letter-spacing: -0.03em; }
+.tl-painel-anel span { display: flex; align-items: baseline; justify-content: center; padding-top: 28px; }
+.tl-painel-num { display: grid; gap: 2px; }
+.tl-painel-num b { font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; }
+.tl-painel-num span { font-size: 12.5px; color: var(--t2); line-height: 1.4; }
+.tl-painel .legenda-pontos { margin-top: 0; }
+.tl-painel .legenda-pontos i { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ---------- índice lateral da trilha, versão 3 ---------- */
+.tl-indice { gap: 14px; max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; padding: 14px 10px 14px 14px; border-radius: 16px; border: 1px solid var(--borda); background: var(--vidro); }
+.tl-ind-topo { display: flex; align-items: center; gap: 12px; padding: 4px 4px 14px; border-bottom: 1px solid var(--borda); }
+.tl-ind-topo > div:last-child { display: grid; }
+.tl-ind-topo b { font-size: 14px; }
+.tl-ind-topo span { font-size: 11.5px; color: var(--t3); }
+.tl-ind-anel { position: relative; width: 46px; height: 46px; flex: none; }
+.tl-ind-anel span { position: absolute; inset: 0; display: grid; place-items: center; font: 600 10.5px var(--mono); color: var(--t1); }
+.tl-ind-lista { display: grid; gap: 14px; }
+.tl-ind-fase { display: flex; align-items: center; gap: 8px; padding: 0 6px 6px; font: 600 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--t3); }
+.tl-ind-fase span { width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda-forte); font-size: 9px; letter-spacing: 0; }
+.tl-indice ol { gap: 1px; }
+.tl-indice a.tl-ind-mod { flex-wrap: nowrap; padding: 7px 8px; gap: 10px; font-size: 13px; box-shadow: none; }
+.tl-ind-num { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 7px; font: 600 11px var(--mono); border: 1px solid var(--borda-forte); color: var(--t3); }
+.tl-ind-mod.pronto .tl-ind-num, .tl-ind-mod.parcial .tl-ind-num { color: var(--ciano); border-color: rgba(255, 107, 26, 0.45); }
+.tl-ind-mod.completo .tl-ind-num { color: #121315; background: var(--verde); border-color: var(--verde); }
+.tl-ind-mod.breve .tl-ind-num { border-style: dashed; }
+.tl-ind-mod.breve .indice-nome { color: var(--t3); }
+.tl-ind-mod.breve .indice-conta { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-indice a.tl-ind-mod.ativo { background: rgba(255, 107, 26, 0.1); color: var(--t1); }
+.tl-indice a.tl-ind-mod.ativo .tl-ind-num:not(:is(.completo *)) { color: #121315; background: var(--ciano); border-color: var(--ciano); }
+.tl-ind-aulas { list-style: none; margin: 4px 0 8px 18px !important; padding: 0 0 0 12px !important; border-left: 1px solid var(--borda-forte); display: grid; gap: 0 !important; animation: entrar 0.25s var(--mola); }
+.tl-ind-aulas a, .tl-ind-aulas span { display: flex !important; align-items: center; gap: 8px !important; padding: 4px 8px !important; border-radius: 7px; font-size: 12px !important; color: var(--t2); text-decoration: none; line-height: 1.35; }
+.tl-ind-aulas a:hover { color: var(--t1); background: rgba(255, 255, 255, 0.04); }
+.tl-ind-aulas span { color: var(--t3); }
+.tl-ind-aulas i { width: 7px; height: 7px; flex: none; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.25); }
+.tl-ind-aulas .pronta i { border-color: var(--ciano); }
+.tl-ind-aulas .feita i { background: var(--verde); border-color: var(--verde); }
+.tl-ind-aulas .proxima a { color: var(--ciano); }
+.tl-ind-aulas .proxima i { background: var(--ciano); border-color: var(--ciano); box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.2); }
+
+@media (max-width: 1100px) {
+  .tl-cab { grid-template-columns: minmax(0, 1fr); }
+  .tl-indice { flex-direction: column; flex-wrap: nowrap; }
+}
+@media (max-width: 860px) {
+  .tl-indice { max-height: none; }
+  .tl-ind-lista { display: none; }
+  .tl-fases-mapa { grid-template-columns: minmax(0, 1fr); }
+}
+.tl-ind-aulas a, .tl-ind-aulas span { flex-wrap: nowrap !important; }
+.tl-fm-texto b { white-space: normal; overflow: visible; line-height: 1.25; }
+.tl-fases-mapa a { align-items: start; }
+.tl-fm-num { margin-top: 1px; }

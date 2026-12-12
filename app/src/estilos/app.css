@@ -2223,3 +2223,42 @@ code.pa-cmd { font-size: 11.5px !important; }
   .lv-controles, .tr-lado, .si-botoes, .ab-botoes { grid-template-columns: minmax(0, 1fr); }
   .cp-trilho { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- landing: espaço do diário e cartões dos dois caminhos ---------- */
+.diario { margin: 0; }
+.caminhos { gap: 16px; }
+.caminho { position: relative; flex-direction: column; gap: 0; padding: 22px 24px 20px; overflow: hidden; }
+.caminho::after { content: ''; position: absolute; inset: auto -40% -60% auto; width: 70%; height: 90%; background: radial-gradient(closest-side, rgba(255, 107, 26, 0.1), transparent); pointer-events: none; transition: opacity 0.3s; opacity: 0.6; }
+.caminho:hover::after { opacity: 1; }
+.cm-topo { display: flex; justify-content: space-between; align-items: center; }
+.cm-etiqueta { display: flex; align-items: center; gap: 8px; font: 600 10.5px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--t3); }
+.cm-etiqueta b { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: rgba(255, 107, 26, 0.14); color: var(--ciano); letter-spacing: 0; }
+.cm-seta { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda-forte); color: var(--t2); transition: transform 0.25s var(--mola), background 0.2s, color 0.2s, border-color 0.2s; }
+.caminho:hover .cm-seta { transform: translateX(3px); background: var(--ciano); border-color: var(--ciano); color: #121315; }
+.caminho h2 { margin: 16px 0 8px; font-size: 26px; }
+.caminho p { margin: 0 0 18px; max-width: 480px; }
+.cm-previa { position: relative; z-index: 1; height: 112px; margin-bottom: 16px; border-radius: 12px; background: #0E0F11; border: 1px solid var(--borda); }
+.cm-modulos { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; padding: 12px 16px 10px; }
+.cm-mod { flex: 1; display: grid; justify-items: center; gap: 5px; }
+.cm-mod-barra { position: relative; width: 100%; max-width: 30px; border-radius: 5px; background: rgba(255, 255, 255, 0.05); border: 1px dashed var(--borda-forte); overflow: hidden; }
+.cm-mod-barra i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #FF8A4C, var(--ciano)); transition: height 0.6s var(--mola); }
+.cm-mod-num { font: 10px var(--mono); color: var(--t3); }
+.cm-chamados { padding: 12px 14px; display: grid; }
+.cm-chamado { grid-area: 1 / 1; display: grid; gap: 4px; align-content: start; padding: 10px 12px; border-radius: 10px; background: #1A1C1F; border: 1px solid var(--borda-forte); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); transition: transform 0.3s var(--mola); }
+.cm-chamado.atras { transform: translate(14px, -8px) scale(0.96); opacity: 0.45; z-index: -1; }
+.caminho:hover .cm-chamado:not(.atras) { transform: translateY(-2px); }
+.cm-chamado > div { display: flex; gap: 8px; align-items: center; }
+.cm-prio { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 5px; background: rgba(255, 255, 255, 0.06); color: var(--t2); }
+.cm-prio.p-P0, .cm-prio.p-P1 { background: rgba(240, 69, 58, 0.14); color: #FF8A80; }
+.cm-prio.p-P2 { background: rgba(242, 193, 78, 0.14); color: var(--ambar); }
+.cm-id { font: 10.5px var(--mono); color: var(--t3); }
+.cm-chamado b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-de { font-size: 11.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-pe { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--borda); font-size: 12.5px; color: var(--t2); }
+.cm-pe b { color: var(--t1); }
+.cm-acao { font: 600 12px var(--mono); color: var(--ciano); }
+.diario { margin-bottom: calc(-1 * clamp(16px, 3vw, 40px)); }
+.cm-chamados { padding: 22px 16px 12px; }
+.cm-chamado { position: relative; z-index: 1; }
+.cm-chamado.atras { z-index: 0; transform: translate(12px, -12px) scale(0.97); opacity: 0.5; }
+.rodape-projeto { margin-top: 0; }

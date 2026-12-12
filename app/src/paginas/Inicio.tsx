@@ -69,7 +69,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
           {comecou ? (
             <div className="heroi-progresso">
               <div className="barra-fina"><i style={{ width: `${(nFeitas / AULAS_PRONTAS.length) * 100}%` }} /></div>
-              <span>{nFeitas} de {AULAS_PRONTAS.length} aulas prontas concluídas · {resolvidos} {resolvidos === 1 ? 'chamado resolvido' : 'chamados resolvidos'}</span>
+              <span>{nFeitas} de {AULAS_PRONTAS.length} {AULAS_PRONTAS.length === ITENS.length ? 'aulas concluídas' : 'aulas prontas concluídas'} · {resolvidos} {resolvidos === 1 ? 'chamado resolvido' : 'chamados resolvidos'}</span>
             </div>
           ) : (
             <p className="heroi-nota">Sem cadastro, sem instalar nada. Clique num chamado da escala para ver a aula que ensina a resolver.</p>
@@ -96,7 +96,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
               )
             })}
           </div>
-          <div className="cm-pe"><span><b>{AULAS_PRONTAS.length}</b> de {ITENS.length} aulas prontas</span><span className="cm-acao">Ver a trilha</span></div>
+          <div className="cm-pe"><span>{AULAS_PRONTAS.length === ITENS.length ? <><b>{ITENS.length}</b> aulas em {MODULOS.length} módulos</> : <><b>{AULAS_PRONTAS.length}</b> de {ITENS.length} aulas prontas</>}</span><span className="cm-acao">Ver a trilha</span></div>
         </a>
         <a className="caminho" href={link.plantao}>
           <div className="cm-topo"><span className="cm-etiqueta"><b>2</b> praticar</span><span className="cm-seta" aria-hidden>→</span></div>
@@ -153,7 +153,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
             </div>
           ))}
         </div>
-        <div className="legenda-pontos"><i className="feita" /> concluída <i className="pronta" /> pronta para fazer <i /> em breve</div>
+        <div className="legenda-pontos"><i className="feita" /> concluída <i className="pronta" /> {AULAS_PRONTAS.length === ITENS.length ? 'por fazer' : <>pronta para fazer <i /> em breve</>}</div>
       </section>
 
       <section className="secao-inicio">

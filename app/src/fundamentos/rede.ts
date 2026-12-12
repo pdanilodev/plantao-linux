@@ -15,6 +15,8 @@ export interface Maquina {
   ssh?: { usuarios: string[]; senha?: boolean }
   /** Só alcançável a partir de outra máquina (via túnel ou ProxyJump). */
   interna?: boolean
+  /** Portas filtradas no caminho (o pacote some: timeout em vez de recusa). */
+  filtradas?: number[]
   /** Arquivos que existem lá (para scp de lá para cá). */
   arquivos?: Record<string, string>
 }
@@ -52,7 +54,7 @@ const MESES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'O
 const p2 = (n: number) => String(n).padStart(2, '0')
 /** O "agora" das aulas: sábado, 12/12/2026, 12:20:41 UTC (09:20:41 em Brasília). */
 const AGORA = Date.UTC(2026, 11, 12, 12, 20, 41)
-const SSHD_CHAVES = ['include', 'port', 'listenaddress', 'addressfamily', 'hostkey', 'permitrootlogin', 'pubkeyauthentication', 'passwordauthentication', 'kbdinteractiveauthentication', 'challengeresponseauthentication', 'usepam', 'x11forwarding', 'printmotd', 'acceptenv', 'subsystem', 'allowusers', 'allowgroups', 'denyusers', 'maxauthtries', 'logingracetime', 'clientaliveinterval', 'clientalivecountmax', 'authorizedkeysfile', 'permitemptypasswords', 'allowtcpforwarding', 'gatewayports', 'loglevel', 'banner', 'usedns', 'maxsessions']
+const SSHD_CHAVES = ['include', 'port', 'listenaddress', 'addressfamily', 'hostkey', 'permitrootlogin', 'pubkeyauthentication', 'passwordauthentication', 'kbdinteractiveauthentication', 'challengeresponseauthentication', 'usepam', 'x11forwarding', 'printmotd', 'acceptenv', 'subsystem', 'allowusers', 'allowgroups', 'denyusers', 'maxauthtries', 'logingracetime', 'clientaliveinterval', 'clientalivecountmax', 'authorizedkeysfile', 'permitemptypasswords', 'match', 'chrootdirectory', 'forcecommand', 'permittunnel', 'allowtcpforwarding', 'gatewayports', 'loglevel', 'banner', 'usedns', 'maxsessions']
 const SSHD_SIMNAO = ['pubkeyauthentication', 'passwordauthentication', 'kbdinteractiveauthentication', 'challengeresponseauthentication', 'usepam', 'x11forwarding', 'printmotd', 'permitemptypasswords', 'usedns', 'gatewayports']
 const APPS_UFW: Record<string, string> = { OpenSSH: '22/tcp', 'Nginx Full': '80,443/tcp', 'Nginx HTTP': '80/tcp', 'Nginx HTTPS': '443/tcp', ssh: '22/tcp', http: '80/tcp', https: '443/tcp', postgresql: '5432/tcp' }
 const SERVICOS_FWD: Record<string, string> = { ssh: '22/tcp', http: '80/tcp', https: '443/tcp', mysql: '3306/tcp', postgresql: '5432/tcp', dns: '53/udp', ntp: '123/udp', nfs: '2049/tcp', samba: '445/tcp', smtp: '25/tcp', cockpit: '9090/tcp', 'dhcpv6-client': '546/udp' }
@@ -512,6 +514,7 @@ export class ShellRede extends ShellSistema {
         if (!ip || ip === 'timeout') return falha(`nc: getaddrinfo for host "${host}" port ${porta}: Name or service not known`)
         const t = ip.startsWith('127.') ? this.tuneis[Number(porta)] : undefined
         if (t && !t.ok) return falha(`channel 2: open failed: connect failed: Connection refused\nConnection to ${host} (${ip}) ${porta} port [tcp/*] succeeded!`)
+        if (this.mundo[ip]?.filtradas?.includes(Number(porta))) return falha(`nc: connect to ${host} (${ip}) port ${porta} (tcp) timed out: Operation now in progress`)
         const aberto = this.alcanca(ip) && ((this.mundo[ip]?.portas ?? []).includes(Number(porta)) || (ip.startsWith('127.') && this.escutando.some((e) => e.porta === Number(porta))))
         return aberto ? { out: '', err: `Connection to ${host} (${ip}) ${porta} port [tcp/*] succeeded!\n`, cod: 0 } : falha(this.alcanca(ip) ? `nc: connect to ${host} (${ip}) port ${porta} (tcp) failed: Connection refused` : `nc: connect to ${host} (${ip}) port ${porta} (tcp) timed out: Operation now in progress`)
       }
@@ -727,6 +730,8 @@ export class ShellRede extends ShellSistema {
         else if (rc === 'uptime') saida = ' 09:20:41 up 12 days,  3:02,  1 user,  load average: 0.08, 0.05, 0.01'
         else if (rc === 'ls') { const d = (ra.find((x) => !x.startsWith('-')) ?? `/home/${alvo.user}`).replace(/\/$/, ''); saida = Object.keys(arqs).filter((k) => k.slice(0, k.lastIndexOf('/')) === d).map((k) => k.slice(k.lastIndexOf('/') + 1)).join('\n') }
         else if (rc === 'cat') saida = arqs[ra[0]] ?? ''
+        else if (rc === 'tail' || rc === 'head') { const f = ra.filter((x) => !x.startsWith('-') && !/^\d+$/.test(x))[0]; const n = Number(ra[ra.indexOf('-n') + 1]) || Number((ra.find((x) => /^-\d+$/.test(x)) ?? '-10').slice(1)); const ls = (arqs[f] ?? '').replace(/\n$/, '').split('\n'); saida = (rc === 'tail' ? ls.slice(-n) : ls.slice(0, n)).join('\n') }
+        else if (rc === 'grep') { const [padrao, f] = ra.filter((x) => !x.startsWith('-')).map((x) => x.replace(/^['"]|['"]$/g, '')); saida = (arqs[f] ?? '').split('\n').filter((l) => l.includes(padrao)).join('\n') }
         else if (rc === 'df') saida = 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   12G   26G  32% /'
         return { out: saida ? saida + '\n' : '', err: dbgOk, cod: 0 }
       }

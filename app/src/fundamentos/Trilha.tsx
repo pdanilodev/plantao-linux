@@ -55,7 +55,7 @@ export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: s
           </div>
           <div>
             <b>{nFeitas} de {AULAS_PRONTAS.length}</b>
-            <span>aulas prontas concluídas</span>
+            <span>{AULAS_PRONTAS.length === ITENS.length ? 'aulas concluídas' : 'aulas prontas concluídas'}</span>
           </div>
         </div>
         <nav className="tl-ind-lista" aria-label="Módulos da trilha">
@@ -140,7 +140,7 @@ export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: s
               <span><b>{completos}</b> módulos completos</span>
               <span><b>{duracao(minutosProntos)}</b> de aulas</span>
             </div>
-            <div className="legenda-pontos"><i className="feita" /> feita <i className="pronta" /> pronta <i /> em breve</div>
+            <div className="legenda-pontos"><i className="feita" /> feita <i className="pronta" /> {AULAS_PRONTAS.length === ITENS.length ? 'por fazer' : <>pronta <i /> em breve</>}</div>
           </div>
         </header>
 

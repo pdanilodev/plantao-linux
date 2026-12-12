@@ -31,10 +31,19 @@ import { aulaAgendamento } from './aulaAgendamento'
 import { aulaBackup } from './aulaBackup'
 import { aulaSeguranca } from './aulaSeguranca'
 import { aulaTmux } from './aulaTmux'
+import { aulaWeb } from './aulaWeb'
+import { aulaNfs } from './aulaNfs'
+import { aulaSamba } from './aulaSamba'
+import { aulaEmail } from './aulaEmail'
+import { aulaLdap } from './aulaLdap'
+import { aulaLogsCentral } from './aulaLogsCentral'
+import { aulaSquid } from './aulaSquid'
+import { aulaFtp } from './aulaFtp'
+import { aulaContainers } from './aulaContainers'
 
 
 
-const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl, aulaRedes, aulaConfigurarRede, aulaDns, aulaDhcp, aulaNtp, aulaSshAvancado, aulaFirewall, aulaShellScript, aulaAgendamento, aulaBackup, aulaSeguranca, aulaTmux]
+const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl, aulaRedes, aulaConfigurarRede, aulaDns, aulaDhcp, aulaNtp, aulaSshAvancado, aulaFirewall, aulaShellScript, aulaAgendamento, aulaBackup, aulaSeguranca, aulaTmux, aulaWeb, aulaNfs, aulaSamba, aulaEmail, aulaLdap, aulaLogsCentral, aulaSquid, aulaFtp, aulaContainers]
 const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized|Permission denied|not permitted|no terminal de prática não/
 
 describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', () => {

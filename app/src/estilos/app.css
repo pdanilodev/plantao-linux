@@ -2003,3 +2003,11 @@ code.qcl-ls { justify-self: start; font-size: 15px !important; padding: 8px 12px
   .topo-nav a { padding: 6px 10px; font-size: 12.5px; }
   .topo-pilula .topo-progresso { padding: 4px; }
 }
+/* Correção: regras antigas da barra (.barra-topo nav a…) vinham antes e ganhavam na especificidade. */
+.barra-topo .topo-nav { display: flex; gap: 0; }
+.barra-topo .topo-nav a { padding: 6px 16px; border-radius: 999px; background: none; color: var(--t2); }
+.barra-topo .topo-nav a:hover { color: var(--t1); background: none; }
+.barra-topo .topo-nav a[aria-current='page'] { color: #121315; background: none; font-weight: 600; }
+.barra-topo .topo-nav a[aria-current='page']::after { display: none; }
+.barra-topo .topo-nav-marca { left: 0; width: auto; transition: transform 0.35s var(--mola), width 0.35s var(--mola); }
+@media (max-width: 760px) { .barra-topo .topo-nav a { padding: 6px 11px; } }

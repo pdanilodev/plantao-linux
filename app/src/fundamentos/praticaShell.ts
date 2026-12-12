@@ -1,5 +1,6 @@
 import { manuais } from './manuais'
 import { ShellContas, type OpcoesContas } from './contas'
+import { ShellSistema, type OpcoesSistema } from './sistema'
 import { ShellAula, type ArquivoInicial } from './shell'
 import type { Pratica } from './tipos'
 
@@ -31,6 +32,24 @@ export function praticaContas(cfg: Omit<OpcoesContas, 'man'> & { abertura: strin
   const { abertura, tarefas, ...opcoes } = cfg
   const criar = () => new ShellContas({ ...opcoes, man: manuais })
   const shell = (estado: Record<string, unknown>) => (estado.shell as ShellContas | undefined) ?? (estado.shell = criar())
+  return {
+    abertura,
+    prompt: criar().prompt(),
+    tarefas,
+    executar(linha, estado) {
+      const s = shell(estado)
+      const out = s.rodar(linha)
+      return { saida: out.replace(/\n$/, ''), prompt: s.prompt() }
+    },
+    completar: (linha, estado) => shell(estado).completar(linha),
+  }
+}
+
+/** Terminal de prática de um servidor rodando: processos, memória, pacotes, serviços e logs. */
+export function praticaSistema(cfg: Omit<OpcoesSistema, 'man'> & { abertura: string; tarefas: Pratica['tarefas'] }): Pratica {
+  const { abertura, tarefas, ...opcoes } = cfg
+  const criar = () => new ShellSistema({ ...opcoes, man: manuais })
+  const shell = (estado: Record<string, unknown>) => (estado.shell as ShellSistema | undefined) ?? (estado.shell = criar())
   return {
     abertura,
     prompt: criar().prompt(),

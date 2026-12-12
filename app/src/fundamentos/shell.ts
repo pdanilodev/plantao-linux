@@ -470,7 +470,7 @@ export class ShellAula {
         if (iN >= 0) n = Number(a[iN + 1])
         const curto = a.find((x) => /^-\d+$/.test(x))
         if (curto) n = Number(curto.slice(1))
-        const arq = a.find((x, i) => !x.startsWith('-') && i !== iN + 1)
+        const arq = a.find((x, i) => !x.startsWith('-') && (iN < 0 || i !== iN + 1))
         const t = texto(arq)
         if (typeof t !== 'string') return falha(t.erro.replace(`${cmd}: `, `${cmd}: cannot open '`).replace(': No such', "' for reading: No such"))
         const ls = linhas(t)

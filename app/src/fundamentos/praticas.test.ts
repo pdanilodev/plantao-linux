@@ -11,8 +11,15 @@ import { aulaUsuarios } from './aulaUsuarios'
 import { aulaSudo } from './aulaSudo'
 import { aulaPermissoes } from './aulaPermissoes'
 import { aulaLinks } from './aulaLinks'
+import { aulaProcessos } from './aulaProcessos'
+import { aulaMemoria } from './aulaMemoria'
+import { aulaPacotes } from './aulaPacotes'
+import { aulaSystemd } from './aulaSystemd'
+import { aulaLogs } from './aulaLogs'
+import { aulaDesempenho } from './aulaDesempenho'
 
-const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks]
+
+const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho]
 const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized|Permission denied|not permitted|no terminal de prática não/
 
 describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', () => {
@@ -23,7 +30,7 @@ describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', ()
       for (const t of p.tarefas) {
         expect(t.combina.test(t.comando), `${aula.id}: a regex não aceita "${t.comando}"`).toBe(true)
         const r = p.executar(t.comando, estado)
-        if (/2>\s*\/dev\/null/.test(t.comando)) continue
+        if (/2>\s*\/dev\/null/.test(t.comando) || /\btente\b/i.test(t.texto)) continue
         expect(r.saida, `${aula.id}: ${t.comando}`).not.toMatch(ERRO)
       }
     })

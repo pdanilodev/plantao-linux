@@ -27,6 +27,8 @@ import { aulaPacotes } from './aulaPacotes'
 import { aulaSystemd } from './aulaSystemd'
 import { aulaLogs } from './aulaLogs'
 import { aulaDesempenho } from './aulaDesempenho'
+import { aulaHardware } from './aulaHardware'
+import { aulaSysctl } from './aulaSysctl'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -100,8 +102,8 @@ export const MODULOS: Modulo[] = [
     resumo: 'Do botão de ligar ao kernel: como o sistema sobe e como ele fala com o hardware.',
     itens: [
       pronta(aulaBoot),
-      { id: 'hardware', titulo: 'Hardware e módulos do kernel', resumo: 'Descobrir o que tem na máquina e como o kernel fala com cada peça.', topicos: ['lscpu, lsmem, lsblk, lspci e lsusb', 'dmesg: o hardware chegando', 'módulos: lsmod e modprobe', 'udev e /sys'] },
-      { id: 'sysctl', titulo: 'Parâmetros do kernel', resumo: 'Ajustar o comportamento do kernel sem recompilar nada.', topicos: ['/proc/sys e sysctl', 'vm.swappiness', 'limites de arquivos abertos (ulimit)', 'tornar permanente em /etc/sysctl.d'] },
+      pronta(aulaHardware),
+      pronta(aulaSysctl),
     ],
   },
   {

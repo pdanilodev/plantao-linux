@@ -2263,3 +2263,30 @@ code.pa-cmd { font-size: 11.5px !important; }
 .cm-chamado.atras { z-index: 0; transform: translate(12px, -12px) scale(0.97); opacity: 0.5; }
 .rodape-projeto { margin-top: 0; }
 .apostila-barra { top: 72px; border-radius: 12px; padding: 10px 14px; margin-top: 6px; background: rgba(18, 19, 21, 0.92); }
+
+/* ---------- módulo 5: hardware e kernel ---------- */
+.mq-grade, .pk-grade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+.mq-placa { width: 100%; height: auto; }
+.mq-fundo { fill: #10241A; stroke: #2F5A44; stroke-width: 0.5; }
+.mq-trilha { stroke: rgba(95, 196, 138, 0.18); stroke-width: 0.4; stroke-dasharray: 1.5 1; }
+.mq-peca { cursor: pointer; }
+.mq-peca rect { fill: #1B1D20; stroke: #3A3E44; stroke-width: 0.5; transition: fill 0.2s, stroke 0.2s; }
+.mq-peca text { font: 600 3.2px var(--mono); fill: #C9CDD2; pointer-events: none; }
+.mq-peca:hover rect { stroke: rgba(255, 107, 26, 0.7); }
+.mq-peca.ativa rect { fill: rgba(255, 107, 26, 0.18); stroke: var(--ciano); stroke-width: 0.8; }
+.mq-peca.ativa text { fill: var(--ciano); }
+.maquina .tela-mini, .ch-dmesg { white-space: pre-wrap; word-break: break-word; }
+.ch-dmesg { min-height: 150px; }
+.pk-chaves { display: grid; gap: 6px; }
+.pk-chave { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borda-forte); text-align: left; }
+.pk-chave code { font-size: 12px !important; background: none !important; border: 0 !important; padding: 0 !important; }
+.pk-chave b { font: 600 13px var(--mono); color: var(--t3); }
+.pk-chave.mudou b { color: var(--ambar); }
+.pk-chave.ativa { border-color: rgba(255, 107, 26, 0.6); background: rgba(255, 107, 26, 0.08); }
+.pk-controle { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #0E0F11; border: 1px solid var(--borda); margin-bottom: 10px; }
+.pk-controle input[type='range'] { flex: 1; accent-color: var(--ciano); }
+.pk-controle > b { font: 600 20px var(--mono); color: var(--ciano); min-width: 56px; text-align: right; }
+.pk-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; font: 13px var(--mono); }
+.pk-toggle input { width: 18px; height: 18px; accent-color: var(--ciano); }
+@container (max-width: 900px) { .mq-grade, .pk-grade { grid-template-columns: minmax(0, 1fr); } }
+.mq-peca:focus { outline: none; } .mq-peca:focus-visible rect { stroke: var(--ciano); stroke-width: 0.8; }

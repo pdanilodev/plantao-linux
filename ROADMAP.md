@@ -33,7 +33,7 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Página inicial, apostila em PDF e revisão por módulo
 - [x] Módulo 5: por dentro da máquina (boot, hardware e módulos, parâmetros do kernel)
 - [x] Módulo 7: redes (7 aulas)
-- [ ] Módulo 8: automação e segurança (5 aulas)
+- [x] Módulo 8: automação e segurança (5 aulas)
 - [ ] Módulo 9: serviços (9 aulas)
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 

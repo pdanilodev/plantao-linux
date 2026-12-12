@@ -2,6 +2,7 @@ import { manuais } from './manuais'
 import { ShellContas, type OpcoesContas } from './contas'
 import { ShellSistema, type OpcoesSistema } from './sistema'
 import { ShellRede, type OpcoesRede } from './rede'
+import { ShellAuto, type OpcoesAuto } from './automacao'
 import { ShellAula, type ArquivoInicial } from './shell'
 import type { Pratica } from './tipos'
 
@@ -69,6 +70,23 @@ export function praticaRede(cfg: Omit<OpcoesRede, 'man'> & { abertura: string; t
   const { abertura, tarefas, ...opcoes } = cfg
   const criar = () => new ShellRede({ ...opcoes, man: manuais })
   const shell = (estado: Record<string, unknown>) => (estado.shell as ShellRede | undefined) ?? (estado.shell = criar())
+  return {
+    abertura,
+    prompt: criar().prompt(),
+    tarefas,
+    executar(linha, estado) {
+      const s = shell(estado)
+      const out = s.rodar(linha)
+      return { saida: out.replace(/\n$/, ''), prompt: s.prompt() }
+    },
+    completar: (linha, estado) => shell(estado).completar(linha),
+  }
+}
+
+export function praticaAuto(cfg: Omit<OpcoesAuto, 'man'> & { abertura: string; tarefas: Pratica['tarefas'] }): Pratica {
+  const { abertura, tarefas, ...opcoes } = cfg
+  const criar = () => new ShellAuto({ ...opcoes, man: manuais })
+  const shell = (estado: Record<string, unknown>) => (estado.shell as ShellAuto | undefined) ?? (estado.shell = criar())
   return {
     abertura,
     prompt: criar().prompt(),

@@ -182,7 +182,7 @@ export class ShellContas extends ShellAula {
   }
 
   /** Para chegar em c, é preciso x em todas as pastas do caminho. */
-  private atravessa(c: string) {
+  protected atravessa(c: string) {
     const ps = this.partes(c)
     for (let i = 0; i < ps.length + (this.no(c)?.t === 'd' ? 1 : 0); i++) {
       const d = this.no('/' + ps.slice(0, i).join('/'))

@@ -26,10 +26,15 @@ import { aulaDhcp } from './aulaDhcp'
 import { aulaNtp } from './aulaNtp'
 import { aulaSshAvancado } from './aulaSshAvancado'
 import { aulaFirewall } from './aulaFirewall'
+import { aulaShellScript } from './aulaShellScript'
+import { aulaAgendamento } from './aulaAgendamento'
+import { aulaBackup } from './aulaBackup'
+import { aulaSeguranca } from './aulaSeguranca'
+import { aulaTmux } from './aulaTmux'
 
 
 
-const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl, aulaRedes, aulaConfigurarRede, aulaDns, aulaDhcp, aulaNtp, aulaSshAvancado, aulaFirewall]
+const AULAS = [aulaNavegar, aulaArquivos, aulaLerEditar, aulaDocumentacao, aulaPipes, aulaTexto, aulaEncontrar, aulaCompactacao, aulaUsuarios, aulaSudo, aulaPermissoes, aulaLinks, aulaProcessos, aulaMemoria, aulaPacotes, aulaSystemd, aulaLogs, aulaDesempenho, aulaHardware, aulaSysctl, aulaRedes, aulaConfigurarRede, aulaDns, aulaDhcp, aulaNtp, aulaSshAvancado, aulaFirewall, aulaShellScript, aulaAgendamento, aulaBackup, aulaSeguranca, aulaTmux]
 const ERRO = /command not found|No such file|invalid option|cannot (access|stat|open)|unrecognized|Permission denied|not permitted|no terminal de prática não/
 
 describe('módulos 2 e 3: as tarefas do terminal funcionam no shell da aula', () => {

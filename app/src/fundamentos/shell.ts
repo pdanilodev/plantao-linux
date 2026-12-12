@@ -69,6 +69,8 @@ export class ShellAula {
   aliases: Record<string, string> = {}
   historico: string[] = []
   status = 0
+  /** set -o pipefail: o pipeline falha se qualquer etapa falhar. */
+  pipefail = false
   man: Record<string, PaginaMan> = {}
 
   constructor(opts: { host?: string; cwd?: string; arquivos?: Record<string, ArquivoInicial | string>; man?: PaginaMan[] } = {}) {
@@ -212,33 +214,35 @@ export class ShellAula {
     let atual = ''
     let q = false
     let tem = false
+    let literal = false
     const fecha = () => {
-      if (tem) out.push({ v: atual, q })
+      if (tem && (atual !== '' || literal)) out.push({ v: atual, q })
       atual = ''
       q = false
       tem = false
+      literal = false
     }
     while (i < linha.length) {
       const ch = linha[i]
       if (ch === "'") {
         const j = linha.indexOf("'", i + 1)
         atual += linha.slice(i + 1, j < 0 ? undefined : j)
-        q = tem = true
+        q = tem = literal = true
         i = j < 0 ? linha.length : j + 1
       } else if (ch === '"') {
         let j = i + 1
         let s = ''
         while (j < linha.length && linha[j] !== '"') {
-          if (linha[j] === '\\' && j + 1 < linha.length) { s += linha[j + 1]; j += 2; continue }
+          if (linha[j] === '\\' && j + 1 < linha.length) { s += '$`"\\'.includes(linha[j + 1]) ? linha[j + 1] : linha[j] + linha[j + 1]; j += 2; continue }
           s += linha[j]
           j++
         }
         atual += this.expandirVars(s)
-        q = tem = true
+        q = tem = literal = true
         i = j + 1
       } else if (ch === '\\' && i + 1 < linha.length) {
         atual += linha[i + 1]
-        q = tem = true
+        q = tem = literal = true
         i += 2
       } else if (/\s/.test(ch)) {
         fecha()
@@ -251,18 +255,22 @@ export class ShellAula {
           i += op[1].length
         } else if (ch === '~' && !tem && (i + 1 >= linha.length || linha[i + 1] === '/' || /\s/.test(linha[i + 1]))) {
           atual += this.vars.HOME
-          tem = true
+          tem = literal = true
           i++
         } else if (ch === '$') {
           const m = linha.slice(i).match(/^\$\((.*?)\)|^\$\{(\w+)\}|^\$(\w+|\?)/)
           if (m) {
-            atual += m[1] !== undefined ? this.rodar(m[1]).replace(/\n+$/, '') : this.lerVar(m[2] ?? m[3])
+            const valor = m[1] !== undefined ? this.rodar(m[1]).replace(/\n+$/, '') : this.lerVar(m[2] ?? m[3])
+            const partes = valor.split(/\s+/)
+            if (partes.length > 1 && partes[0] === '') { fecha(); partes.shift() }
+            atual += partes[0] ?? ''
             tem = true
+            for (const p of partes.slice(1)) { fecha(); if (p) { atual = p; tem = true } }
             i += m[0].length
-          } else { atual += ch; tem = true; i++ }
+          } else { atual += ch; tem = literal = true; i++ }
         } else {
           atual += ch
-          tem = true
+          tem = literal = true
           i++
         }
       }
@@ -293,7 +301,7 @@ export class ShellAula {
     }
     let v = t.v
     if (v === '~' || v.startsWith('~/')) v = this.vars.HOME + v.slice(1)
-    if (!/[*?[]/.test(v)) return [v]
+    if (!/[*?[]/.test(v) || /^\[+$/.test(v) || (v.includes("[") && !/\[[^\]]+\]/.test(v))) return [v]
     const i = v.lastIndexOf('/')
     const dir = i >= 0 ? v.slice(0, i) || '/' : '.'
     const pad = v.slice(i + 1)
@@ -335,11 +343,14 @@ export class ShellAula {
     }
     let entrada: string | undefined
     let erros = ''
+    let falhou = 0
     for (let k = 0; k < etapas.length; k++) {
       const r = this.simples(etapas[k], entrada)
       erros += r.err
       entrada = r.out
+      if (this.status !== 0) falhou = this.status
     }
+    if (this.pipefail && falhou && this.status === 0) this.status = falhou
     return erros + (entrada ?? '')
   }
 
@@ -412,11 +423,13 @@ export class ShellAula {
       case 'clear': return ok('')
       case 'printf': {
         const esc = (x: string) => x.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\\\/g, '\\')
-        let fmt = esc(a[0] ?? '')
+        const fmt = esc(a[0] ?? '')
         const resto = a.slice(1)
+        const nCampos = (fmt.match(/%[sd]/g) ?? []).length
         let k = 0
-        fmt = fmt.replace(/%[sd]/g, () => resto[k++] ?? '')
-        return { out: fmt, err: '', cod: 0 }
+        let out = ''
+        do { out += fmt.replace(/%[sd]/g, () => resto[k++] ?? '') } while (nCampos && k < resto.length)
+        return { out, err: '', cod: 0 }
       }
       case 'echo': {
         const n = a[0] === '-n'

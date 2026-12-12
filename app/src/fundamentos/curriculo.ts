@@ -36,6 +36,11 @@ import { aulaDhcp } from './aulaDhcp'
 import { aulaNtp } from './aulaNtp'
 import { aulaSshAvancado } from './aulaSshAvancado'
 import { aulaFirewall } from './aulaFirewall'
+import { aulaShellScript } from './aulaShellScript'
+import { aulaAgendamento } from './aulaAgendamento'
+import { aulaBackup } from './aulaBackup'
+import { aulaSeguranca } from './aulaSeguranca'
+import { aulaTmux } from './aulaTmux'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -142,11 +147,11 @@ export const MODULOS: Modulo[] = [
     numero: 8, id: 'automacao-seguranca', titulo: 'Automação e segurança',
     resumo: 'Fazer o servidor trabalhar sozinho, guardar cópia de tudo e fechar as portas certas.',
     itens: [
-      { id: 'shell-script', titulo: 'Shell script', resumo: 'Transformar uma sequência de comandos num programa que roda sozinho.', topicos: ['shebang e permissão de execução', 'variáveis e argumentos', 'if, test e códigos de saída', 'for e while', 'funções', 'set -euo pipefail'] },
-      { id: 'agendamento', titulo: 'Agendamento: cron e timers', resumo: 'Fazer o servidor trabalhar no horário certo.', topicos: ['crontab e os cinco campos', 'cron do sistema e /etc/cron.d', 'timers do systemd', 'onde ver se rodou'] },
-      { id: 'backup', titulo: 'Backup com rsync', resumo: 'Copiar só o que mudou, e saber restaurar.', topicos: ['rsync local e via SSH', 'as opções que importam', '--delete com cuidado', 'backup incremental', 'testar a restauração'] },
-      { id: 'seguranca', titulo: 'Segurança básica', resumo: 'O mínimo que todo servidor exposto precisa ter.', topicos: ['atualizações automáticas de segurança', 'SSH sem senha e sem root', 'fail2ban', 'SELinux: modos, contextos e o audit.log', 'AppArmor no Ubuntu'] },
-      { id: 'tmux', titulo: 'tmux', resumo: 'Operações longas que não morrem quando a conexão cai.', topicos: ['sessões, janelas e painéis', 'desanexar e voltar', 'compartilhar a tela com alguém'] },
+      pronta(aulaShellScript),
+      pronta(aulaAgendamento),
+      pronta(aulaBackup),
+      pronta(aulaSeguranca),
+      pronta(aulaTmux),
     ],
   },
   {

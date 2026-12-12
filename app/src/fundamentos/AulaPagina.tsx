@@ -128,10 +128,18 @@ export function AulaPagina({ id, concluida, aoConcluir }: Props) {
                 <a className="botao principal" href={link.aprender}>Voltar à trilha</a>
               )}
             </div>
-            <p className="aula-fim-nota">
-              {MODULOS.flatMap((m) => m.itens).filter((x) => !x.aula).length} aulas da trilha ainda estão sendo escritas.{' '}
-              <a href={link.plantao}>Enquanto isso, pratique no plantão.</a>
-            </p>
+            {(!seguinte || !modulo.itens.some((x) => x.id === seguinte.id)) && modulo.itens.filter((x) => x.aula).length >= 2 ? (
+              <div className="aula-fim-modulo">
+                <b>Fim do módulo {modulo.numero} por enquanto.</b>
+                <span>Feche com a revisão, que mistura perguntas de todas as aulas, ou leve a apostila.</span>
+                <div><a className="botao pequeno principal" href={link.revisao(modulo.id)}>Revisão do módulo</a><a className="botao pequeno" href={link.apostila(modulo.id)}>Apostila em PDF</a></div>
+              </div>
+            ) : (
+              <p className="aula-fim-nota">
+                {MODULOS.flatMap((m) => m.itens).filter((x) => !x.aula).length} aulas da trilha ainda estão sendo escritas.{' '}
+                <a href={link.plantao}>Enquanto isso, pratique no plantão.</a>
+              </p>
+            )}
           </div>
         </div>
       )}

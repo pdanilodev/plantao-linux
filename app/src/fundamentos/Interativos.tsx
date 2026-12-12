@@ -1,6 +1,9 @@
-import React, { useMemo, useState } from 'react'
+import React, { createContext, useContext, useMemo, useState } from 'react'
 import { link } from '../rotas'
 import type { Investigacao as TInvestigacao } from './tipos'
+
+/** Verdadeiro dentro da apostila: os exercícios viram versões estáticas, com a resposta. */
+export const ModoApostila = createContext(false)
 
 // ---------- diagnóstico guiado ----------
 
@@ -81,7 +84,20 @@ export function Investigacao({ caso }: { caso: TInvestigacao }) {
 // ---------- ordenar ----------
 
 /** Montar uma sequência na ordem certa clicando nos itens. */
-export function Ordenar({ itens, instrucao }: { itens: { id: string; texto: string; explica?: string }[]; instrucao: string }) {
+type PropsOrdenar = { itens: { id: string; texto: string; explica?: string }[]; instrucao: string }
+export function Ordenar(props: PropsOrdenar) {
+  const apostila = useContext(ModoApostila)
+  if (apostila)
+    return (
+      <div className="estatico">
+        <div className="estatico-titulo">Exercício: {props.instrucao} Resposta:</div>
+        <ol>{props.itens.map((i) => <li key={i.id}><b>{i.texto}</b>{i.explica && <> · {i.explica}</>}</li>)}</ol>
+      </div>
+    )
+  return <OrdenarVivo {...props} />
+}
+
+function OrdenarVivo({ itens, instrucao }: PropsOrdenar) {
   const embaralhados = useMemo(() => {
     const a = [...itens]
     // Embaralha de um jeito fixo (sempre igual), mas nunca na ordem certa.
@@ -137,7 +153,26 @@ export function Ordenar({ itens, instrucao }: { itens: { id: string; texto: stri
 // ---------- classificar ----------
 
 /** Cada item vai para um grupo; a resposta aparece na hora, com o porquê. */
-export function Classificar({ grupos, itens, instrucao }: { grupos: { id: string; nome: string; cor: string }[]; itens: { texto: string; grupo: string; explica: string }[]; instrucao: string }) {
+type PropsClassificar = { grupos: { id: string; nome: string; cor: string }[]; itens: { texto: string; grupo: string; explica: string }[]; instrucao: string }
+export function Classificar(props: PropsClassificar) {
+  const apostila = useContext(ModoApostila)
+  if (apostila)
+    return (
+      <div className="estatico">
+        <div className="estatico-titulo">Exercício: {props.instrucao} Respostas:</div>
+        <table>
+          <tbody>
+            {props.itens.map((it) => (
+              <tr key={it.texto}><td>{it.texto}</td><td><b>{props.grupos.find((g) => g.id === it.grupo)?.nome}</b></td><td>{it.explica}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  return <ClassificarVivo {...props} />
+}
+
+function ClassificarVivo({ grupos, itens, instrucao }: PropsClassificar) {
   const [resp, setResp] = useState<Record<number, string>>({})
   const feitos = Object.keys(resp).length
   const certos = itens.filter((it, i) => resp[i] === it.grupo).length

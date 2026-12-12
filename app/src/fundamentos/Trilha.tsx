@@ -87,6 +87,20 @@ export function Trilha({ progresso, modulo }: { progresso: Progresso; modulo?: s
                 </div>
                 <span className="modulo-conta">{feitasM} de {m.itens.length}</span>
               </div>
+              {m.itens.some((i) => i.aula) && (
+                <div className="modulo-extras">
+                  <a href={link.apostila(m.id)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z" /><path d="M12 10v6M9 13l3 3 3-3" /></svg>
+                    <span><b>Apostila em PDF</b><em>texto, cola e exercícios com gabarito</em></span>
+                  </a>
+                  {m.itens.filter((i) => i.aula).length >= 2 && (
+                    <a href={link.revisao(m.id)}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2" /><path d="M4 4v4h4" /><path d="m9 12 2 2 4-4" /></svg>
+                      <span><b>Revisão do módulo</b><em>perguntas de todas as aulas, misturadas</em></span>
+                    </a>
+                  )}
+                </div>
+              )}
               <ol className="aulas">
                 {m.itens.map((item, k) => {
                   const feita = feitas[item.id] !== undefined

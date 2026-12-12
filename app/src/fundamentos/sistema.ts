@@ -1,4 +1,5 @@
 import { ShellContas, type OpcoesContas } from './contas'
+import type { No } from './shell'
 
 /**
  * Um servidor "rodando": processos, memória, pacotes, serviços do systemd, o journal
@@ -59,6 +60,14 @@ export interface OpcoesSistema extends OpcoesContas {
   cpu?: { us: number; sy: number; id: number; wa: number }
   discos?: { nome: string; util: number; r: number; w: number; await: number }[]
   uptime?: string
+  /** Hardware e kernel (módulo 5). */
+  pci?: { slot: string; classe: string; nome: string; driver?: string; modulos?: string }[]
+  usb?: string[]
+  modulos?: { nome: string; tam: number; usado: string; desc?: string }[]
+  /** Módulos que existem no disco mas não estão carregados. */
+  disponiveis?: Record<string, { desc: string; ao_carregar?: { pci?: string; iface?: string; dmesg?: string[] } }>
+  blk?: string
+  sysctl?: Record<string, string>
 }
 
 const PRIO = ['emerg', 'alert', 'crit', 'err', 'warning', 'notice', 'info', 'debug']
@@ -77,6 +86,13 @@ export class ShellSistema extends ShellContas {
   cpu: { us: number; sy: number; id: number; wa: number }
   discos: NonNullable<OpcoesSistema['discos']>
   tempoLigado: string
+  pci: NonNullable<OpcoesSistema['pci']>
+  usb: string[]
+  modulos: NonNullable<OpcoesSistema['modulos']>
+  disponiveis: NonNullable<OpcoesSistema['disponiveis']>
+  blk: string
+  ulimitN = 1024
+  ifaces: { nome: string; ip?: string; mac: string }[] = [{ nome: 'lo', ip: '127.0.0.1/8', mac: '00:00:00:00:00:00' }, { nome: 'enp0s3', ip: '10.0.2.15/24', mac: '08:00:27:4e:66:a1' }]
   private proxPid = 4100
   private relogioJ = 0
 
@@ -92,6 +108,29 @@ export class ShellSistema extends ShellContas {
     this.cpu = o.cpu ?? { us: 3, sy: 1, id: 96, wa: 0 }
     this.discos = o.discos ?? [{ nome: 'sda', util: 2, r: 0.4, w: 3.1, await: 0.8 }]
     this.tempoLigado = o.uptime ?? '12 days,  3:41'
+    this.pci = o.pci ?? [
+      { slot: '00:00.0', classe: 'Host bridge', nome: 'Intel Corporation 440FX - 82441FX PMC [Natoma] (rev 02)' },
+      { slot: '00:01.1', classe: 'IDE interface', nome: 'Intel Corporation 82371SB PIIX3 IDE [Natoma/Triton II]', driver: 'ata_piix', modulos: 'ata_piix' },
+      { slot: '00:02.0', classe: 'VGA compatible controller', nome: 'VMware SVGA II Adapter', driver: 'vmwgfx', modulos: 'vmwgfx' },
+      { slot: '00:03.0', classe: 'Ethernet controller', nome: 'Intel Corporation 82540EM Gigabit Ethernet Controller (rev 02)', driver: 'e1000', modulos: 'e1000' },
+      { slot: '00:0d.0', classe: 'SATA controller', nome: 'Intel Corporation 82801HM/HEM (ICH8M/ICH8M-E) SATA Controller [AHCI mode] (rev 02)', driver: 'ahci', modulos: 'ahci' },
+    ]
+    this.usb = o.usb ?? ['Bus 001 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub', 'Bus 001 Device 002: ID 80ee:0021 VirtualBox USB Tablet']
+    this.modulos = o.modulos ?? [
+      { nome: 'e1000', tam: 159744, usado: '0' },
+      { nome: 'ahci', tam: 49152, usado: '2' },
+      { nome: 'libahci', tam: 53248, usado: '1 ahci' },
+      { nome: 'ext4', tam: 1052672, usado: '2' },
+      { nome: 'vmwgfx', tam: 389120, usado: '1' },
+      { nome: 'usbhid', tam: 69632, usado: '0' },
+    ]
+    this.disponiveis = o.disponiveis ?? {}
+    this.blk = o.blk ?? 'NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0   40G  0 disk \n├─sda1   8:1    0  953M  0 part /boot\n├─sda2   8:2    0   38G  0 part /\n└─sda3   8:3    0  976M  0 part [SWAP]\nsr0     11:0    1 1024M  0 rom  '
+    const padrao: Record<string, string> = { 'vm.swappiness': '60', 'net.ipv4.ip_forward': '0', 'fs.file-max': '9223372036854775807', 'kernel.hostname': this.host, 'vm.dirty_ratio': '20', 'kernel.pid_max': '4194304', 'net.core.somaxconn': '4096', 'net.ipv4.tcp_syncookies': '1', 'kernel.panic': '0' }
+    for (const [k, v] of Object.entries({ ...padrao, ...(o.sysctl ?? {}) })) this.colocar('/proc/sys/' + k.replace(/\./g, '/'), { t: 'f', c: v + '\n', dono: 'root', modo: 0o644 })
+    this.mkdirp('/etc/sysctl.d')
+    if (!this.no('/etc/sysctl.conf')) this.colocar('/etc/sysctl.conf', { t: 'f', c: '# /etc/sysctl.conf - ajustes do kernel. Prefira arquivos em /etc/sysctl.d/\n#net.ipv4.ip_forward=1\n', dono: 'root', modo: 0o644 })
+    this.mkdirp('/etc/modprobe.d')
     const base: Processo[] = [
       { pid: 1, ppid: 0, user: 'root', cmd: '/sbin/init', cpu: 0, mem: 0.3, rss: 12, inicio: 'Nov30' },
       { pid: 2, ppid: 0, user: 'root', cmd: '[kthreadd]', cpu: 0, mem: 0, rss: 0, inicio: 'Nov30' },
@@ -315,6 +354,91 @@ export class ShellSistema extends ShellContas {
       case 'uptime':
         return ok(` 09:21:07 up ${this.tempoLigado},  1 user,  load average: ${this.load.map((l) => l.toFixed(2)).join(', ')}`)
       case 'nproc': return ok(String(this.cpus))
+      case 'lspci': {
+        const k = a.some((x) => /^-\w*k/.test(x))
+        return ok(this.pci.map((p) => `${p.slot} ${p.classe}: ${p.nome}${k ? `\n\tSubsystem: ${p.nome.split(' ')[0]} ${p.nome.split(' ')[1]}${p.driver ? `\n\tKernel driver in use: ${p.driver}` : ''}${p.modulos ? `\n\tKernel modules: ${p.modulos}` : ''}` : ''}`).join('\n'))
+      }
+      case 'ip': {
+        if (naoOp[0] === 'link' || naoOp[0] === 'l') return ok(this.ifaces.map((f, i) => `${i + 1}: ${f.nome}: <${f.nome === 'lo' ? 'LOOPBACK,UP,LOWER_UP' : f.ip ? 'BROADCAST,MULTICAST,UP,LOWER_UP' : 'BROADCAST,MULTICAST'}> mtu ${f.nome === 'lo' ? 65536 : 1500} state ${f.nome === 'lo' ? 'UNKNOWN' : f.ip ? 'UP' : 'DOWN'}\n    link/${f.nome === 'lo' ? 'loopback' : 'ether'} ${f.mac}`).join('\n'))
+        if (naoOp[0] === 'a' || naoOp[0] === 'addr' || a.includes('-br')) return ok(this.ifaces.map((f) => `${f.nome.padEnd(16)} ${(f.nome === 'lo' ? 'UNKNOWN' : f.ip ? 'UP' : 'DOWN').padEnd(14)} ${f.ip ?? ''}`).join('\n'))
+        return super.comando(args, entrada)
+      }
+      case 'lsusb': return ok(this.usb.join('\n'))
+      case 'lsblk': return ok(this.blk)
+      case 'lsmem': return ok(`RANGE                                  SIZE  STATE REMOVABLE BLOCK\n0x0000000000000000-0x00000000bfffffff    3G online       yes  0-23\n0x0000000100000000-0x000000013fffffff    1G online       yes 32-39\n\nMemory block size:       128M\nTotal online memory:       ${Math.round(this.mem.total / 1024)}G\nTotal offline memory:      0B`)
+      case 'lsmod': return ok(['Module                  Size  Used by', ...this.modulos.map((m) => `${m.nome.padEnd(22)} ${String(m.tam).padStart(7)}  ${m.usado}`)].join('\n'))
+      case 'modinfo': {
+        const n = naoOp[0]
+        const m = this.disponiveis[n] ? { nome: n, desc: this.disponiveis[n].desc } : this.modulos.find((x) => x.nome === n)
+        if (!m) return falha(`modinfo: ERROR: Module ${n} not found.`)
+        return ok(`filename:       /lib/modules/6.1.0-28-amd64/kernel/drivers/${n}.ko.xz\ndescription:    ${('desc' in m && m.desc) || n}\nlicense:        GPL\nvermagic:       6.1.0-28-amd64 SMP preempt mod_unload modversions`)
+      }
+      case 'modprobe':
+      case 'rmmod': {
+        if (!ehRoot) return falha(`${cmd}: ERROR: could not insert '${naoOp[0]}': Operation not permitted`)
+        const n = naoOp[0]
+        if (cmd === 'rmmod' || a.includes('-r')) {
+          const m = this.modulos.find((x) => x.nome === n)
+          if (!m) return falha(`modprobe: FATAL: Module ${n} is not in kernel.`)
+          if (m.usado !== '0' && !m.usado.startsWith('0')) return falha(`modprobe: FATAL: Module ${n} is in use.`)
+          this.modulos = this.modulos.filter((x) => x.nome !== n)
+          return ok('')
+        }
+        if (this.modulos.some((x) => x.nome === n)) return ok('')
+        const d = this.disponiveis[n]
+        if (!d) return falha(`modprobe: FATAL: Module ${n} not found in directory /lib/modules/6.1.0-28-amd64`)
+        const bl = Object.values((this.no('/etc/modprobe.d') as { f?: Record<string, { t: string; c?: string }> })?.f ?? {}).some((f) => f.t === 'f' && new RegExp(`^\\s*blacklist\\s+${n}\\b`, 'm').test(f.c ?? ''))
+        if (bl && !a.includes('--ignore-blacklist')) { /* blacklist só impede o carregamento automático; modprobe manual carrega */ }
+        this.modulos.unshift({ nome: n, tam: 438272, usado: '0' })
+        const efeito = d.ao_carregar
+        if (efeito?.pci) { const p = this.pci.find((x) => x.slot === efeito.pci); if (p) p.driver = n }
+        if (efeito?.iface) this.ifaces.push({ nome: efeito.iface, mac: '3c:fd:fe:a2:10:4c' })
+        if (efeito?.dmesg) efeito.dmesg.forEach((l) => this.journal.push({ t: 'Dec 12 09:22:10', unit: 'kernel', prio: 6, kernel: true, msg: l }))
+        return ok('')
+      }
+      case 'sysctl': {
+        const ler = (k: string) => this.ler('/proc/sys/' + k.replace(/\./g, '/'))?.trim()
+        const escrever = (k: string, v: string) => {
+          const c = '/proc/sys/' + k.replace(/\./g, '/')
+          const n = this.no(c)
+          if (!n || n.t !== 'f') return `sysctl: cannot stat /proc/sys/${k.replace(/\./g, '/')}: No such file or directory`
+          if (!ehRoot) return `sysctl: permission denied on key "${k}"`
+          n.c = v + '\n'
+          if (k === 'kernel.hostname') this.host = v
+          return `${k} = ${v}`
+        }
+        if (a.includes('-a')) { const r: string[] = []; this.andar('/proc/sys', (c, n) => { if (n.t === 'f') r.push(`${c.slice(10).replace(/\//g, '.')} = ${n.c.trim()}`) }); return ok(r.sort().join('\n')) }
+        if (a.includes('--system') || a.includes('-p')) {
+          const iP = a.indexOf('-p')
+          const arqs = iP >= 0 ? [a[iP + 1] ?? '/etc/sysctl.conf'] : ['/etc/sysctl.conf', ...Object.keys((this.no('/etc/sysctl.d') as { f?: Record<string, No> })?.f ?? {}).sort().map((k) => `/etc/sysctl.d/${k}`)]
+          const out: string[] = []
+          for (const f of arqs) {
+            if (a.includes('--system')) out.push(`* Applying ${f} ...`)
+            for (const l of (this.ler(f) ?? '').split('\n')) {
+              const m = l.match(/^\s*([\w.-]+)\s*=\s*(\S+)\s*$/)
+              if (m) out.push(escrever(m[1], m[2]))
+            }
+          }
+          return ok(out.join('\n'))
+        }
+        const out: string[] = []
+        let erro = ''
+        for (const x of naoOp) {
+          const m = x.match(/^([\w.-]+)=(.+)$/)
+          if (m) { const r = escrever(m[1], m[2]); if (r.startsWith('sysctl:')) erro += r + '\n'; else out.push(r) }
+          else { const v = ler(x); if (v === undefined) erro += `sysctl: cannot stat /proc/sys/${x.replace(/\./g, '/')}: No such file or directory\n`; else out.push(a.includes('-n') ? v : `${x} = ${v}`) }
+        }
+        return { out: out.length ? out.join('\n') + '\n' : '', err: erro, cod: erro ? 1 : 0 }
+      }
+      case 'ulimit': {
+        if (a.includes('-a')) return ok(`core file size              (blocks, -c) 0\nmax user processes              (-u) 15288\nopen files                      (-n) ${this.ulimitN}\nstack size              (kbytes, -s) 8192`)
+        if (a.includes('-Hn')) return ok('524288')
+        const v = naoOp[0]
+        if (!v) return ok(a.includes('-n') || !a.length ? (a.includes('-n') ? String(this.ulimitN) : 'unlimited') : String(this.ulimitN))
+        if (Number(v) > 524288 && !ehRoot) return falha('bash: ulimit: open files: cannot modify limit: Operation not permitted')
+        this.ulimitN = Number(v)
+        return ok('')
+      }
       case 'lscpu': return ok(`Architecture:            x86_64\nCPU(s):                  ${this.cpus}\nModel name:              Intel(R) Xeon(R) Gold 6248R CPU @ 3.00GHz\nThread(s) per core:      1\nCore(s) per socket:      ${this.cpus}`)
       case 'free': return ok(this.freeTexto(a.some((x) => /^-\w*h/.test(x)), a.some((x) => /^-\w*m/.test(x))))
       case 'vmstat': {

@@ -31,7 +31,7 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Módulo 3: usuários e permissões (4 aulas, com contas, sudo, chmod, ACL e links de verdade no terminal)
 - [x] Módulo 4: o sistema rodando (6 aulas, com processos, memória, pacotes, systemd e journal simulados)
 - [x] Página inicial, apostila em PDF e revisão por módulo
-- [ ] Módulo 5: hardware e módulos do kernel, parâmetros do kernel
+- [x] Módulo 5: por dentro da máquina (boot, hardware e módulos, parâmetros do kernel)
 - [ ] Módulo 7: redes (7 aulas)
 - [ ] Módulo 8: automação e segurança (5 aulas)
 - [ ] Módulo 9: serviços (9 aulas)

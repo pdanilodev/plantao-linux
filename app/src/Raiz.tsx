@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import App from './App'
 import { BarraTopo } from './componentes/BarraTopo'
 import { ProgressoModal } from './componentes/Modais'
+import { Apostila, Revisao } from './fundamentos/Apostila'
 import { AulaPagina } from './fundamentos/AulaPagina'
 import { Trilha } from './fundamentos/Trilha'
 import { Inicio } from './paginas/Inicio'
@@ -21,7 +22,8 @@ export function Raiz() {
   }, [rota.pagina])
 
   useEffect(() => {
-    document.body.classList.toggle('pagina-leitura', rota.pagina === 'inicio' || rota.pagina === 'aprender')
+    document.body.classList.toggle('pagina-leitura', ['inicio', 'aprender', 'apostila', 'revisao'].includes(rota.pagina))
+    if (rota.pagina === 'apostila') return
     document.title = rota.pagina === 'plantao' ? 'plantão.linux · plantão' : rota.pagina === 'inicio' ? 'plantão.linux' : 'plantão.linux · aprender'
   }, [rota.pagina])
 
@@ -37,6 +39,8 @@ export function Raiz() {
       <BarraTopo ativa={rota.pagina === 'inicio' ? 'inicio' : 'aprender'} aoAbrirProgresso={() => setModal(true)} />
       {rota.pagina === 'inicio' && <Inicio progresso={progresso} />}
       {rota.pagina === 'aprender' && <Trilha progresso={progresso} modulo={rota.modulo} />}
+      {rota.pagina === 'apostila' && <Apostila key={rota.modulo} moduloId={rota.modulo} />}
+      {rota.pagina === 'revisao' && <Revisao key={rota.modulo} moduloId={rota.modulo} />}
       {rota.pagina === 'aula' && (
         <AulaPagina key={rota.aula} id={rota.aula} concluida={progresso.aulas?.[rota.aula] !== undefined} aoConcluir={() => trocar(concluirAula(progresso, rota.aula))} />
       )}

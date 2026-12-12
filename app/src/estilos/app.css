@@ -2262,3 +2262,4 @@ code.pa-cmd { font-size: 11.5px !important; }
 .cm-chamado { position: relative; z-index: 1; }
 .cm-chamado.atras { z-index: 0; transform: translate(12px, -12px) scale(0.97); opacity: 0.5; }
 .rodape-projeto { margin-top: 0; }
+.apostila-barra { top: 72px; border-radius: 12px; padding: 10px 14px; margin-top: 6px; background: rgba(18, 19, 21, 0.92); }

@@ -1,0 +1,12 @@
+name: Ideia ou sugestão
+description: Uma aula, um visual, uma melhoria no site
+title: "Ideia: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: A ideia
+      description: O que você gostaria de ver, e por que ajudaria quem está aprendendo.
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+name: Erro numa aula ou no site
+description: Texto errado, comando que não funciona, visual quebrado
+title: "Erro: "
+labels: ["correcao"]
+body:
+  - type: input
+    id: onde
+    attributes:
+      label: Onde
+      description: Nome da aula (ou página) e, se der, a seção.
+      placeholder: "Aula 3.3 Permissões, seção rwx numa pasta"
+    validations:
+      required: true
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que está errado
+      description: Copie o trecho ou o comando, e diga o que esperava.
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e tela
+      placeholder: "Chrome no notebook, Safari no iPhone..."

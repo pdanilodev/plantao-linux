@@ -1,0 +1,31 @@
+name: Um problema real do trabalho
+description: Conte um problema que você resolveu. Ele pode virar um caso de "como quebra" ou um chamado do plantão.
+title: "Caso real: "
+labels: ["chamado"]
+body:
+  - type: textarea
+    id: sintoma
+    attributes:
+      label: O sintoma
+      description: Como o problema chegou até você, do jeito que a pessoa contou.
+      placeholder: "O site da loja dá erro 502 só para alguns clientes, desde o deploy de ontem."
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribuição
+      placeholder: "Ubuntu 22.04, Rocky 9..."
+  - type: textarea
+    id: caminho
+    attributes:
+      label: Como você achou a causa
+      description: Os comandos que rodou, na ordem, e o que cada um mostrou. Pode tirar nomes e IPs da empresa.
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: A causa e a solução
+    validations:
+      required: true

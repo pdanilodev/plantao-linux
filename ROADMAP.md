@@ -2,7 +2,7 @@
 
 Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao lado de cada uma estão os assuntos de Linux que ela obriga a estudar.
 
-## Fase 0: ideação ← estamos aqui
+## Fase 0: ideação ✓
 
 - [x] Visão do produto
 - [x] Rascunho da mesa do plantonista ([docs/design](docs/design))
@@ -30,14 +30,18 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Módulo 2: o terminal (8 aulas, com um shell simulado de verdade: pipes, grep, sed, awk, find, tar)
 - [x] Módulo 3: usuários e permissões (4 aulas, com contas, sudo, chmod, ACL e links de verdade no terminal)
 - [x] Módulo 4: o sistema rodando (6 aulas, com processos, memória, pacotes, systemd e journal simulados)
-- [ ] Módulos 5, 7, 8 e 9
+- [x] Página inicial, apostila em PDF e revisão por módulo
+- [ ] Módulo 5: hardware e módulos do kernel, parâmetros do kernel
+- [ ] Módulo 7: redes (7 aulas)
+- [ ] Módulo 8: automação e segurança (5 aulas)
+- [ ] Módulo 9: serviços (9 aulas)
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 
 ## Fase 1: Linux real no navegador ← próxima
 
 - [ ] Imagem Debian 32 bits para o v86 com o agente na ttyS1 (ver imagens/README.md)
 - [ ] Ligar o MotorV86 (app/src/motor/v86.ts) a essa imagem
-- [ ] Publicar na Vercel
+- [x] Publicar na Vercel (https://plantao-linux.vercel.app)
 
 ## Fase 1b: chamados no terminal (CLI)
 

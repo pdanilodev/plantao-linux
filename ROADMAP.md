@@ -14,7 +14,7 @@ Cada fase também é uma fase de aprendizado para quem constrói o projeto. Ao l
 - [x] Interface do jogo (app/) com modo demonstração
 - [x] Capítulo 0, Fundamentos: distros, SSH, boot e partições/LVM em aulas interativas
 
-## A trilha de aulas
+## A trilha de aulas ✓
 
 O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/fundamentos/curriculo.ts): 52 aulas em 9 módulos, numa ordem em que nenhuma aula usa um comando que ainda não foi explicado.
 
@@ -34,7 +34,8 @@ O currículo completo fica em [`app/src/fundamentos/curriculo.ts`](app/src/funda
 - [x] Módulo 5: por dentro da máquina (boot, hardware e módulos, parâmetros do kernel)
 - [x] Módulo 7: redes (7 aulas)
 - [x] Módulo 8: automação e segurança (5 aulas)
-- [ ] Módulo 9: serviços (9 aulas)
+- [x] Módulo 9: serviços (9 aulas)
+- [x] **Trilha completa: 52 de 52 aulas**
 - [ ] Conferir as saídas das aulas num Debian 12 e num Rocky 9 de verdade, no CI
 
 ## Fase 1: Linux real no navegador ← próxima

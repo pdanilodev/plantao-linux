@@ -41,6 +41,15 @@ import { aulaAgendamento } from './aulaAgendamento'
 import { aulaBackup } from './aulaBackup'
 import { aulaSeguranca } from './aulaSeguranca'
 import { aulaTmux } from './aulaTmux'
+import { aulaWeb } from './aulaWeb'
+import { aulaNfs } from './aulaNfs'
+import { aulaSamba } from './aulaSamba'
+import { aulaEmail } from './aulaEmail'
+import { aulaLdap } from './aulaLdap'
+import { aulaLogsCentral } from './aulaLogsCentral'
+import { aulaSquid } from './aulaSquid'
+import { aulaFtp } from './aulaFtp'
+import { aulaContainers } from './aulaContainers'
 import type { Aula } from './tipos'
 
 /** Uma aula da trilha. Se `aula` existe, ela está pronta; senão, mostra o roteiro do que vai ter. */
@@ -158,15 +167,15 @@ export const MODULOS: Modulo[] = [
     numero: 9, id: 'servicos', titulo: 'Serviços',
     resumo: 'Os servidores que as empresas rodam em Linux, do site ao diretório de usuários.',
     itens: [
-      { id: 'web', titulo: 'Servidor web com nginx', resumo: 'Colocar um site no ar com HTTPS.', topicos: ['nginx e Apache', 'sites e virtual hosts', 'HTTPS e certificados', 'logs de acesso e de erro', 'proxy reverso'] },
-      { id: 'nfs', titulo: 'NFS', resumo: 'Compartilhar pastas entre servidores Linux.', topicos: ['servidor e cliente NFSv4', '/etc/exports', 'montar no cliente e no fstab', 'root_squash'] },
-      { id: 'samba', titulo: 'Samba', resumo: 'Compartilhar pastas com máquinas Windows.', topicos: ['o que é SMB', 'smb.conf', 'usuários do Samba', 'acessar do Windows e do Linux'] },
-      { id: 'email', titulo: 'E-mail: SMTP e IMAP', resumo: 'O caminho de uma mensagem, do envio até a caixa de entrada.', topicos: ['SMTP, IMAP e POP', 'Postfix', 'Dovecot', 'MX, SPF e DKIM', 'filas e logs de e-mail'] },
-      { id: 'ldap', titulo: 'LDAP', resumo: 'Um cadastro central de usuários para todas as máquinas.', topicos: ['diretório, DN e a árvore', 'OpenLDAP', 'ldapsearch', 'login das máquinas pelo LDAP (SSSD)'] },
-      { id: 'logs-central', titulo: 'Logs centralizados', resumo: 'Juntar os logs de todas as máquinas num lugar só.', topicos: ['rsyslog cliente e servidor', 'facility e severidade', 'enviar por TCP com TLS'] },
-      { id: 'squid', titulo: 'Proxy com Squid', resumo: 'Cache e controle de acesso à internet.', topicos: ['proxy e proxy reverso', 'ACLs', 'cache e logs'] },
-      { id: 'ftp', titulo: 'FTP e SFTP', resumo: 'Transferir arquivos, e por que o SFTP venceu.', topicos: ['como o FTP funciona e seus problemas', 'vsftpd', 'SFTP preso na pasta do usuário'] },
-      { id: 'containers', titulo: 'Containers', resumo: 'Docker e Podman: o que são, e o que muda para quem cuida do servidor.', topicos: ['container x máquina virtual', 'imagens e containers', 'podman e docker na prática', 'volumes e portas', 'onde os containers enchem o disco'] },
+      pronta(aulaWeb),
+      pronta(aulaNfs),
+      pronta(aulaSamba),
+      pronta(aulaEmail),
+      pronta(aulaLdap),
+      pronta(aulaLogsCentral),
+      pronta(aulaSquid),
+      pronta(aulaFtp),
+      pronta(aulaContainers),
     ],
   },
 ]

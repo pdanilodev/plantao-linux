@@ -896,13 +896,14 @@ export class ShellAula {
     }
     if (!exprs.length) exprs.push(resto.shift() ?? '')
     const conv = (p: string) => (ext ? p : p.replace(/\\\(/g, '\u0001').replace(/\\\)/g, '\u0002').replace(/\(/g, '\\(').replace(/\)/g, '\\)').replace(/\u0001/g, '(').replace(/\u0002/g, ')').replace(/\\\+/g, '+').replace(/(^|[^\\])\+/g, '$1\\+'))
-    type Regra = { end?: [number | RegExp, (number | RegExp)?]; cmd: 's' | 'd' | 'p'; re?: RegExp; rep?: string }
+    type Regra = { end?: [number | RegExp, (number | RegExp)?]; cmd: 's' | 'd' | 'p' | 'i' | 'a'; re?: RegExp; rep?: string; texto?: string }
     const regras: Regra[] = []
     for (const e of exprs) {
-      const m = e.match(/^(?:(\d+|\/[^/]*\/)(?:,(\d+|\$|\/[^/]*\/))?)?\s*(s(.)(.*?)\4(.*?)\4([gi]*)|d|p)$/)
+      const m = e.match(/^(?:(\d+|\$|\/[^/]*\/)(?:,(\d+|\$|\/[^/]*\/))?)?\s*(s(.)(.*?)\4(.*?)\4([gi]*)|d|p|[ia]\\?\s?[^]*)$/)
       if (!m) return { out: '', err: `sed: -e expression #1, char ${e.length}: unknown command: \`${e.slice(-1)}'\n`, cod: 1 }
-      const end = m[1] ? [m[1].startsWith('/') ? new RegExp(conv(m[1].slice(1, -1))) : Number(m[1]), m[2] ? (m[2].startsWith('/') ? new RegExp(conv(m[2].slice(1, -1))) : m[2] === '$' ? Infinity : Number(m[2])) : undefined] as Regra['end'] : undefined
+      const end = m[1] ? [m[1].startsWith('/') ? new RegExp(conv(m[1].slice(1, -1))) : m[1] === '$' ? -1 : Number(m[1]), m[2] ? (m[2].startsWith('/') ? new RegExp(conv(m[2].slice(1, -1))) : m[2] === '$' ? Infinity : Number(m[2])) : undefined] as Regra['end'] : undefined
       if (m[3].startsWith('s')) regras.push({ end, cmd: 's', re: new RegExp(conv(m[5]), (m[7].includes('g') ? 'g' : '') + (m[7].includes('i') ? 'i' : '')), rep: m[6].replace(/\\(\d)/g, '$$$1').replace(/&/g, '$$&') })
+      else if (/^[ia]/.test(m[3])) regras.push({ end, cmd: m[3][0] as 'i' | 'a', texto: m[3].replace(/^[ia]\\?\s?/, '') })
       else regras.push({ end, cmd: m[3] as 'd' | 'p' })
     }
     const arq = resto[0]
@@ -914,11 +915,12 @@ export class ShellAula {
     ls.forEach((l0, i) => {
       let l = l0
       let apagada = false
+      const depois: string[] = []
       for (const r of regras) {
         let vale = true
         if (r.end) {
           const [x, y] = r.end
-          const bate = (z: number | RegExp) => (typeof z === 'number' ? i + 1 === z : z.test(l0))
+          const bate = (z: number | RegExp) => (typeof z === 'number' ? (z === -1 ? i === ls.length - 1 : i + 1 === z) : z.test(l0))
           if (y === undefined) vale = bate(x)
           else {
             if (!dentro.get(r) && bate(x)) { dentro.set(r, true); vale = true }
@@ -927,11 +929,14 @@ export class ShellAula {
           }
         }
         if (!vale) continue
+        if (r.cmd === 'i') { if (!silencioso) out.push(r.texto!); continue }
+        if (r.cmd === 'a') { depois.push(r.texto!); continue }
         if (r.cmd === 'd') { apagada = true; break }
         if (r.cmd === 'p') out.push(l)
         if (r.cmd === 's') l = l.replace(r.re!, r.rep!)
       }
       if (!apagada && !silencioso) out.push(l)
+      if (!silencioso) out.push(...depois)
     })
     const res = out.join('\n') + (out.length ? '\n' : '')
     if (noLugar && arq) { this.escrever(arq, res); return { out: '', err: '', cod: 0 } }

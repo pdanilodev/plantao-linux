@@ -21,7 +21,17 @@ interface Props {
 export function Hud(p: Props) {
   return (
     <header className="hud vidro">
-      <a href={link.inicio} title="Voltar ao início" style={{ display: 'flex', flex: 'none' }}><img src="./favicon.svg" width="32" height="32" alt="Início" /></a>
+      <a href={link.inicio} className="hud-volta" title="Voltar ao site">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
+        <img src="./favicon.svg" width="22" height="22" alt="" />
+        <span>plantão<b>.</b>linux</span>
+      </a>
+      <nav className="hud-nav" aria-label="Seções do site">
+        <a href={link.inicio}>Início</a>
+        <a href={link.aprender}>Aprender</a>
+        <a href={link.plantao} aria-current="page">Chamados</a>
+        <a href={link.servidor}>Meu servidor</a>
+      </nav>
       <div className="hud-titulo">
         <b>Acme Cloud</b>
         <span>Capítulo {p.capitulo.numero} · {p.capitulo.titulo}</span>
@@ -35,7 +45,6 @@ export function Hud(p: Props) {
         ))}
       </nav>
       <div className="hud-ajuda">
-        <a className="botao pequeno" href={link.aprender} title="A trilha de aulas">Aprender</a>
         <button className="botao pequeno hud-guia" onClick={p.aoAbrirGuia}>📖 Guia</button>
         <button className="botao pequeno" onClick={p.aoVerTour} aria-label="Rever o tour" title="Rever o tour">?</button>
       </div>

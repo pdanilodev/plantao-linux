@@ -7,11 +7,14 @@ import { Anel } from './Anel'
 const SECOES = [
   { id: 'inicio', nome: 'Início', href: link.inicio },
   { id: 'aprender', nome: 'Aprender', href: link.aprender },
-  { id: 'plantao', nome: 'Praticar', href: link.plantao },
+  { id: 'plantao', nome: 'Chamados', href: link.plantao },
+  { id: 'servidor', nome: 'Meu servidor', href: link.servidor },
 ] as const
 
 /** O topo das páginas de leitura: uma pílula flutuante, centralizada, que fica mais firme ao rolar. */
-export function BarraTopo({ ativa, aoAbrirProgresso, progresso }: { ativa: 'inicio' | 'aprender' | 'plantao'; aoAbrirProgresso: () => void; progresso?: Progresso }) {
+export { SECOES }
+
+export function BarraTopo({ ativa, aoAbrirProgresso, progresso }: { ativa: 'inicio' | 'aprender' | 'plantao' | 'servidor'; aoAbrirProgresso: () => void; progresso?: Progresso }) {
   const feitas = progresso?.aulas ?? {}
   const n = AULAS_PRONTAS.filter((i) => feitas[i.id] !== undefined).length
   const [rolou, setRolou] = useState(false)

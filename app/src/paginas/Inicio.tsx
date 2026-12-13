@@ -99,7 +99,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
           <div className="cm-pe"><span>{AULAS_PRONTAS.length === ITENS.length ? <><b>{ITENS.length}</b> aulas em {MODULOS.length} módulos</> : <><b>{AULAS_PRONTAS.length}</b> de {ITENS.length} aulas prontas</>}</span><span className="cm-acao">Ver a trilha</span></div>
         </a>
         <a className="caminho" href={link.plantao}>
-          <div className="cm-topo"><span className="cm-etiqueta"><b>2</b> praticar</span><span className="cm-seta" aria-hidden>→</span></div>
+          <div className="cm-topo"><span className="cm-etiqueta"><b>2</b> resolver</span><span className="cm-seta" aria-hidden>→</span></div>
           <h2>O plantão</h2>
           <p>Você é a pessoa de TI da Acme Cloud. Os chamados chegam no mapa da empresa, você entra no servidor, resolve no terminal e o sistema confere se ficou certo.</p>
           <div className="cm-previa cm-chamados" aria-hidden>
@@ -112,6 +112,21 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
             ))}
           </div>
           <div className="cm-pe"><span><b>{chamados}</b> chamados em {conteudo.capitulos.length} capítulos</span><span className="cm-acao">Entrar no plantão</span></div>
+        </a>
+        <a className="caminho caminho-largo" href={link.servidor}>
+          <div className="cm-largo-texto">
+            <div className="cm-topo"><span className="cm-etiqueta"><b>3</b> construir</span><span className="cm-seta" aria-hidden>→</span></div>
+            <h2>Meu servidor</h2>
+            <p>Uma máquina on-premise só sua, com 8 GB e a distro que você escolher. Instale o Kubernetes, suba o banco, a API e o site de uma loja, entre nos pods pelo terminal e veja a loja funcionando no navegador.</p>
+            <div className="cm-pe"><span><b>2</b> desafios · Debian ou Rocky</span><span className="cm-acao">Ligar o servidor</span></div>
+          </div>
+          <div className="cm-previa cm-cluster" aria-hidden>
+            <div className="cm-cl-node"><span className="cm-cl-luz" />node acme-srv-01 · Ready</div>
+            <div className="cm-cl-linha"><span className="cm-cl-tag">front</span><i className="ok" /><i className="ok" /></div>
+            <div className="cm-cl-linha"><span className="cm-cl-tag">back</span><i className="ok" /><i className="erro" /></div>
+            <div className="cm-cl-linha"><span className="cm-cl-tag">banco</span><i className="ok" /><em>pvc 5Gi</em></div>
+            <div className="cm-cl-loja"><b>acme<span>shop</span></b><span /><span /><span /></div>
+          </div>
         </a>
       </section>
 
@@ -221,7 +236,7 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
         </div>
         <div className="rp-base">
           <span>plantão<b>.</b>linux · licença MIT · feito em português</span>
-          <nav><a href={link.inicio}>Início</a><a href={link.aprender}>Aprender</a><a href={link.plantao}>Praticar</a><a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer">GitHub</a></nav>
+          <nav><a href={link.inicio}>Início</a><a href={link.aprender}>Aprender</a><a href={link.plantao}>Chamados</a><a href={link.servidor}>Meu servidor</a><a href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer">GitHub</a></nav>
         </div>
       </footer>
     </main>

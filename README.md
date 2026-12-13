@@ -34,7 +34,7 @@ A maior parte do material de Linux ensina comandos soltos. No trabalho, ninguém
 - **Tudo no navegador.** O terminal de cada aula responde como um Linux de verdade, sem nada para instalar e sem risco de quebrar a sua máquina.
 - **Debian e Rocky lado a lado.** Toda aula mostra o que muda entre as duas famílias que você mais vai encontrar.
 
-## Duas formas de usar
+## Três formas de usar
 
 <table>
 <tr>
@@ -49,13 +49,26 @@ A maior parte do material de Linux ensina comandos soltos. No trabalho, ninguém
 </td>
 <td width="50%" valign="top">
 
-### 2 · Praticar: o plantão
+### 2 · Resolver: os chamados
 
 Você é a pessoa de TI da Acme Cloud. Os chamados aparecem no mapa da empresa, você entra no servidor, resolve no terminal e o sistema confere se ficou certo. Um raio-X desenha o que cada comando muda por dentro.
 
 <img src="docs/img/plantao.png" alt="O plantão: mapa da empresa, fila de chamados e raio-X">
 
 </td>
+</tr>
+</table>
+
+### 3 · Construir: meu servidor
+
+Uma máquina on-premise só sua: 8 GB, 4 núcleos, Debian ou Rocky, você escolhe. O desafio é pôr a Acme Shop no ar com Kubernetes (k3s): instalar o cluster, subir o banco com disco persistente, a API e o site, e publicar com um Ingress. Os erros são de verdade: o Secret que falta, a API em CrashLoopBackOff por procurar o banco pelo nome errado, pods em Pending quando a memória acaba.
+
+Você vê o cluster rodando, abre um terminal no servidor ou dentro de qualquer pod (o `psql` do banco funciona), e abre a loja num navegador: ela mostra os produtos que estão no banco, e o rodapé diz qual pod atendeu.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/img/servidor-cluster.png" alt="O cluster: node, Ingress, os Services e os pods do front, do back e do banco"></td>
+<td width="50%"><img src="docs/img/servidor-loja.png" alt="A Acme Shop aberta no navegador, servida pelos pods do cluster"></td>
 </tr>
 </table>
 

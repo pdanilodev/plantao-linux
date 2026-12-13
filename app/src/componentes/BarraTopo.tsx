@@ -53,7 +53,7 @@ export function BarraTopo({ ativa, aoAbrirProgresso, progresso }: { ativa: 'inic
         <nav aria-label="Seções" className="topo-nav" ref={nav}>
           {marca && <span className="topo-nav-marca" aria-hidden style={{ transform: `translateX(${marca.x}px)`, width: marca.w }} />}
           {SECOES.map((s) => (
-            <a key={s.id} href={s.href} aria-current={ativa === s.id ? 'page' : undefined}>{s.nome}</a>
+            <a key={s.id} href={s.href} aria-current={ativa === s.id ? 'page' : undefined} className={`topo-${s.id}`}>{s.nome.startsWith('Meu ') ? <><span className="nav-longo">{s.nome}</span><span className="nav-curto">Servidor</span></> : s.nome}</a>
           ))}
         </nav>
         <div className="barra-topo-acoes">

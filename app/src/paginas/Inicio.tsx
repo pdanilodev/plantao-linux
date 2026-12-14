@@ -212,18 +212,30 @@ export function Inicio({ progresso }: { progresso: Progresso }) {
       </section>
 
       <footer className="rodape-projeto">
-        <div className="rp-autor">
-          <div className="rotulo">quem faz</div>
-          <div className="rp-pessoa">
-            <span className="rp-foto"><span>PD</span><img src="https://avatars.githubusercontent.com/pdanilodev?s=160" alt="Foto do Pablo Danilo" width="64" height="64" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
-            <div>
-              <b>Pablo Danilo</b>
-              <span>engenheiro DevOps · @pdanilodev</span>
+        <section className="rp-autor" aria-labelledby="quem-fez">
+          <div className="ra-fundo" aria-hidden="true" />
+          <div className="ra-retrato">
+            <span className="ra-anel" aria-hidden="true" />
+            <span className="rp-foto"><span>PD</span><img src="https://avatars.githubusercontent.com/pdanilodev?s=320" alt="Foto do Pablo Danilo" width="148" height="148" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} /></span>
+            <span className="ra-selo"><i /> de plantão</span>
+          </div>
+          <div className="ra-texto">
+            <div className="rotulo">quem fez</div>
+            <h2 id="quem-fez">Pablo <em>Danilo</em></h2>
+            <div className="ra-cargo"><span>Engenheiro DevOps</span><span>@pdanilodev</span></div>
+            <p className="ra-frase">Gosto de criar projetos que ajudem a comunidade. O plantão.linux é um deles: um jeito aberto, em português e com cara de trabalho de verdade de aprender Linux.</p>
+            <dl className="ra-numeros">
+              <div><dt>{ITENS.length}</dt><dd>aulas</dd></div>
+              <div><dt>{MODULOS.length}</dt><dd>módulos</dd></div>
+              <div><dt>{chamados}</dt><dd>chamados</dd></div>
+              <div><dt>1</dt><dd>cluster k3s</dd></div>
+            </dl>
+            <div className="ra-acoes">
+              <a className="botao principal" href="https://github.com/pdanilodev" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Seguir no GitHub</a>
+              <a className="botao" href="https://github.com/pdanilodev/plantao-linux" target="_blank" rel="noreferrer">★ Dar uma estrela no projeto</a>
             </div>
           </div>
-          <p>Sou engenheiro DevOps e gosto de criar projetos que ajudem a comunidade. O plantão.linux é um deles: um jeito aberto, em português e com cara de trabalho de verdade de aprender Linux.</p>
-          <a className="rp-link" href="https://github.com/pdanilodev" target="_blank" rel="noreferrer">Meu GitHub →</a>
-        </div>
+        </section>
         <div className="rp-colabore">
           <div className="rotulo">colabore</div>
           <h2>O projeto é aberto, e cresce com quem usa</h2>
